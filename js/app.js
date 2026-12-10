@@ -23,7 +23,7 @@ const state = {
   player: remembered("player"),
   range: "all",
   // Club picked in each section's dropdown, or "all".
-  pick: { pattern: "all", dist: "all", flight: "all" },
+  pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
   metric: "carry",
   pending: [], // parsed files waiting for the upload dialog's Save
 };
@@ -117,6 +117,7 @@ function render() {
   ).join("");
   drawDistribution();
   drawFlight();
+  drawProgress();
   $("sessions").innerHTML = views.sessionList(
     list.slice().reverse(),
     new Set(state.local.map((s) => s.id)),
@@ -139,6 +140,7 @@ const PICKERS = [
   ["pattern", "pclub"],
   ["dist", "dclub"],
   ["flight", "fclub"],
+  ["progress", "sclub"],
 ];
 
 // Shots in range for one section's club pick.
@@ -181,9 +183,12 @@ function drawDistribution() {
     bins: histogram(speeds, 1),
     unit: "mph",
   });
+}
+
+function drawProgress() {
   const metric = PROGRESS_METRICS.find((m) => m.id === state.metric);
   const sessions = playerSessions().map((s) => ({ ...s, shots: counted(s) }));
-  const series = progressSeries(sessions, state.pick.dist, metric.id);
+  const series = progressSeries(sessions, state.pick.progress, metric.id);
   $("progress").innerHTML = series.length
     ? progressSvg({ ...size($("progress")), series, digits: metric.digits, fmtDate: fmtShort })
     : "";
@@ -210,7 +215,7 @@ function bind() {
     if (!b) return;
     state.player = b.dataset.player;
     state.range = "all";
-    state.pick = { pattern: "all", dist: "all", flight: "all" };
+    state.pick = { pattern: "all", dist: "all", flight: "all", progress: "all" };
     remember("player", state.player);
     render();
   });
@@ -221,6 +226,7 @@ function bind() {
   const redrawFor = {
     pattern: () => drawPattern(),
     dist: () => drawDistribution(),
+    progress: () => drawProgress(),
     flight: () => drawFlight(),
   };
   for (const [key, id] of PICKERS) {
@@ -231,7 +237,7 @@ function bind() {
   }
   $("metric").addEventListener("change", (e) => {
     state.metric = e.target.value;
-    drawDistribution();
+    drawProgress();
   });
 
   $("sessions").addEventListener("change", async (e) => {
@@ -326,6 +332,7 @@ function bind() {
     drawPattern();
     drawDistribution();
     drawFlight();
+    drawProgress();
   });
   for (const id of ["pattern", "hcarry", "tside", "progress"]) redraw.observe($(id));
 }

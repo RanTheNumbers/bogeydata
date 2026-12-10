@@ -6,7 +6,10 @@
     <title>Bogey Data</title>
     <meta name="application-name" content="Bogey Data" />
     <meta name="apple-mobile-web-app-title" content="Bogey Data" />
-    <meta name="description" content="Golf launch monitor sessions from GSPro, tracked by club." />
+    <meta
+      name="description"
+      content="Golf launch monitor sessions from GSPro, tracked by club."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -531,16 +534,6 @@
               <div class="fig" id="hspeed"></div>
             </div>
           </div>
-          <div class="card" style="margin-top: clamp(28px, 4vw, 48px)">
-            <div class="ph">
-              <h3>By session</h3>
-              <label
-                ><span class="sr">Measure</span
-                ><select id="metric"></select
-              ></label>
-            </div>
-            <div class="fig" id="progress"></div>
-          </div>
         </div>
       </section>
 
@@ -564,6 +557,23 @@
             </div>
           </div>
           <div class="legend" id="flegend" style="margin-top: 18px"></div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <div class="clubhead">
+            <h2>By session</h2>
+            <label
+              ><span class="sr">Club for by session</span
+              ><select id="sclub" class="clubsel"></select
+            ></label>
+            <label
+              ><span class="sr">Measure</span
+              ><select id="metric"></select
+            ></label>
+          </div>
+          <div class="fig" id="progress"></div>
         </div>
       </section>
 
@@ -609,7 +619,7 @@
           justify-content: flex-end;
         }
       </style>
-      <section class="band">
+      <section class="band" style="background: var(--soft)">
         <div class="wrap">
           <h2>Sessions</h2>
           <div id="sessions"></div>
