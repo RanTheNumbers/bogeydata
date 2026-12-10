@@ -1,0 +1,69 @@
+// Club codes as GSPro writes them, in bag order (longest to shortest).
+export const CLUB_ORDER = [
+  "DR",
+  "W2",
+  "W3",
+  "W4",
+  "W5",
+  "W7",
+  "W9",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "H7",
+  "I1",
+  "I2",
+  "I3",
+  "I4",
+  "I5",
+  "I6",
+  "I7",
+  "I8",
+  "I9",
+  "PW",
+  "AW",
+  "GW",
+  "SW",
+  "LW",
+  "PT",
+];
+
+const WEDGES = {
+  PW: "Pitching Wedge",
+  AW: "Approach Wedge",
+  GW: "Gap Wedge",
+  SW: "Sand Wedge",
+  LW: "Lob Wedge",
+};
+
+// Three families, each with its own color and marker shape on the fairway chart.
+export const FAMILIES = [
+  { id: "wood", label: "Woods and hybrids", shape: "triangle" },
+  { id: "iron", label: "Irons", shape: "square" },
+  { id: "wedge", label: "Wedges", shape: "circle" },
+];
+
+export function clubRank(code) {
+  const i = CLUB_ORDER.indexOf(code);
+  return i === -1 ? CLUB_ORDER.length : i;
+}
+
+export function compareClubs(a, b) {
+  return clubRank(a) - clubRank(b) || a.localeCompare(b);
+}
+
+export function clubFamily(code) {
+  if (code in WEDGES) return "wedge";
+  if (code === "DR" || code[0] === "W" || code[0] === "H") return "wood";
+  return "iron";
+}
+
+export function clubName(code) {
+  if (code === "DR") return "Driver";
+  if (code === "PT") return "Putter";
+  if (WEDGES[code]) return WEDGES[code];
+  const kind = { W: "Wood", H: "Hybrid", I: "Iron" }[code[0]];
+  return kind && /^\d+$/.test(code.slice(1)) ? `${code.slice(1)} ${kind}` : code;
+}

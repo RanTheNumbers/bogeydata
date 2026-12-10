@@ -1,0 +1,345 @@
+// Page state, rendering and events.
+import {
+  clubTable,
+  groupByClub,
+  histogram,
+  patternEllipse,
+  progressSeries,
+  PROGRESS_METRICS,
+} from "./stats.js";
+import { clubFamily, clubName } from "./clubs.js";
+import { dispersionSvg, progressSvg } from "./charts.js";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js";
+import { flightPath } from "./flight.js";
+import { fmt, fmtShort, lr } from "./format.js";
+import * as views from "./views.js";
+import * as store from "./store.js";
+import { initUpload } from "./upload.js";
+
+const state = {
+  sessions: [], // saved, shared
+  local: [], // uploaded while saving is unavailable
+  status: "loading",
+  player: remembered("player"),
+  range: "all",
+  // Club picked in each section's dropdown, or "all".
+  pick: { pattern: "all", dist: "all", flight: "all" },
+  metric: "carry",
+  pending: [], // parsed files waiting for the upload dialog's Save
+};
+
+const $ = (id) => document.getElementById(id);
+
+function remembered(key) {
+  try {
+    return localStorage.getItem(`rangelog.${key}`);
+  } catch {
+    return null;
+  }
+}
+function remember(key, value) {
+  try {
+    localStorage.setItem(`rangelog.${key}`, value);
+  } catch {
+    /* storage unavailable: nothing to keep */
+  }
+}
+
+// ---------- derived data ----------
+const allSessions = () => [...state.sessions, ...state.local];
+
+function players() {
+  const names = new Map();
+  for (const s of allSessions()) names.set(s.player, (names.get(s.player) || 0) + 1);
+  for (const n of ["Joe", "Luke"]) if (!names.has(n)) names.set(n, 0);
+  return [...names.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([n]) => n);
+}
+
+function playerSessions() {
+  return allSessions()
+    .filter((s) => s.player === state.player)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Shots that count: excluded ones dropped, each tagged with its session date.
+function counted(session) {
+  const out = new Set(session.excluded || []);
+  return session.shots
+    .filter((_, i) => !out.has(i))
+    .map((s) => ({ ...s, date: fmtShort(session.date) }));
+}
+
+function sessionsInRange() {
+  const list = playerSessions();
+  if (state.range === "last") return list.slice(-1);
+  if (state.range === "last3") return list.slice(-3);
+  if (state.range.startsWith("s:")) return list.filter((s) => s.id === state.range.slice(2));
+  return list;
+}
+
+const shotsInRange = () => sessionsInRange().flatMap(counted);
+
+// ---------- rendering ----------
+function render() {
+  const names = players();
+  if (!names.includes(state.player)) state.player = names[0];
+  const list = playerSessions();
+  if (state.range.startsWith("s:") && !list.some((s) => s.id === state.range.slice(2)))
+    state.range = "all";
+  $("players").innerHTML = views.playerButtons(names, state.player);
+  $("range").innerHTML = views.rangeOptions(list, state.range);
+  renderStatus();
+  const has = list.length > 0;
+  $("empty").hidden = has || state.status === "loading" || state.status === "slow";
+  $("main").hidden = !has;
+  if (!has) return;
+
+  const shots = shotsInRange();
+  const rows = clubTable(shots);
+  $("figs").innerHTML = views.figures({
+    shots: shots.length,
+    sessions: sessionsInRange().length,
+    clubs: rows.length,
+    latest: list.at(-1).date,
+  });
+  const clubs = rows.map((r) => r.club);
+  for (const [key, id] of PICKERS) {
+    if (state.pick[key] !== "all" && !clubs.includes(state.pick[key])) state.pick[key] = "all";
+    $(id).innerHTML = views.clubOptions(clubs, state.pick[key]);
+  }
+  drawPattern();
+  $("tbl").innerHTML = views.averagesTable(rows);
+  $("ladder").innerHTML = rows.length ? views.carryLadder(rows) : "";
+  $("metric").innerHTML = PROGRESS_METRICS.map(
+    (m) => `<option value="${m.id}"${m.id === state.metric ? " selected" : ""}>${m.label}</option>`,
+  ).join("");
+  drawDistribution();
+  drawFlight();
+  $("sessions").innerHTML = views.sessionList(
+    list.slice().reverse(),
+    new Set(state.local.map((s) => s.id)),
+  );
+}
+
+function renderStatus() {
+  const msg = {
+    loading: "Loading…",
+    slow: "Still loading…",
+    offline: "Not connected to the database yet.",
+    error: "Couldn't load saved sessions. Reload the page.",
+    ready: "",
+  }[state.status];
+  $("status").textContent = msg;
+  $("status").hidden = !msg;
+}
+
+const PICKERS = [
+  ["pattern", "pclub"],
+  ["dist", "dclub"],
+  ["flight", "fclub"],
+];
+
+// Shots in range for one section's club pick.
+function picked(key) {
+  const club = state.pick[key];
+  const shots = shotsInRange();
+  return club === "all" ? shots : shots.filter((s) => s.club === club);
+}
+
+function drawPattern() {
+  const fig = $("pattern");
+  const clubs = [...groupByClub(picked("pattern"))].map(([club, shots]) => ({
+    club,
+    name: clubName(club),
+    family: clubFamily(club),
+    shots: shots.filter((s) => s.offline != null),
+    ellipse: patternEllipse(shots),
+  }));
+  $("legend").innerHTML = clubs.length > 1 ? views.legend(clubs.map((c) => c.club)) : "";
+  fig.innerHTML = clubs.length
+    ? dispersionSvg({ W: fig.clientWidth, H: fig.clientHeight, clubs })
+    : "";
+}
+
+const size = (el) => ({ W: el.clientWidth, H: el.clientHeight });
+
+function drawDistribution() {
+  const shots = picked("dist");
+  $("hcarry").innerHTML = histogramSvg({
+    ...size($("hcarry")),
+    bins: histogram(
+      shots.map((s) => s.carry),
+      1,
+    ),
+    unit: "yds",
+  });
+  const speeds = shots.map((s) => s.clubSpeed).filter((v) => v != null);
+  $("hspeed").innerHTML = histogramSvg({
+    ...size($("hspeed")),
+    bins: histogram(speeds, 1),
+    unit: "mph",
+  });
+  const metric = PROGRESS_METRICS.find((m) => m.id === state.metric);
+  const sessions = playerSessions().map((s) => ({ ...s, shots: counted(s) }));
+  const series = progressSeries(sessions, state.pick.dist, metric.id);
+  $("progress").innerHTML = series.length
+    ? progressSvg({ ...size($("progress")), series, digits: metric.digits, fmtDate: fmtShort })
+    : "";
+}
+
+function drawFlight() {
+  const shots = picked("flight");
+  const paths = shots.map((s) => ({
+    ...flightPath(s),
+    color: `var(--c-${clubFamily(s.club)})`,
+    tip: `${clubName(s.club)}: ${fmt(s.carry)} yds carry, ${s.peak == null ? "" : `${fmt(s.peak * 3)} ft high, `}${lr(s.offline)}, ${s.date}`,
+  }));
+  $("tside").innerHTML = trajectorySvg({ ...size($("tside")), paths, view: "side" });
+  $("ttop").innerHTML = trajectorySvg({ ...size($("ttop")), paths, view: "top" });
+  const clubs = [...new Set(shots.map((s) => s.club))];
+  $("flegend").innerHTML = clubs.length > 1 ? views.legend(clubs) : "";
+}
+
+// ---------- events ----------
+function bind() {
+  const startUpload = initUpload({ state, players, allSessions, render, remember });
+  $("players").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-player]");
+    if (!b) return;
+    state.player = b.dataset.player;
+    state.range = "all";
+    state.pick = { pattern: "all", dist: "all", flight: "all" };
+    remember("player", state.player);
+    render();
+  });
+  $("range").addEventListener("change", (e) => {
+    state.range = e.target.value;
+    render();
+  });
+  const redrawFor = {
+    pattern: () => drawPattern(),
+    dist: () => drawDistribution(),
+    flight: () => drawFlight(),
+  };
+  for (const [key, id] of PICKERS) {
+    $(id).addEventListener("change", (e) => {
+      state.pick[key] = e.target.value;
+      redrawFor[key]();
+    });
+  }
+  $("metric").addEventListener("change", (e) => {
+    state.metric = e.target.value;
+    drawDistribution();
+  });
+
+  $("sessions").addEventListener("change", async (e) => {
+    const box = e.target.closest("input[data-ses]");
+    if (!box) return;
+    const ses = allSessions().find((s) => s.id === box.dataset.ses);
+    const out = new Set(ses.excluded || []);
+    const i = +box.dataset.i;
+    box.checked ? out.delete(i) : out.add(i);
+    const excluded = [...out].sort((a, b) => a - b);
+    box.closest("tr").classList.toggle("out", !box.checked);
+    if (state.local.includes(ses) || !store.canSave()) {
+      ses.excluded = excluded;
+      render();
+      return;
+    }
+    try {
+      await store.setExcluded(ses.id, excluded);
+    } catch {
+      box.checked = !box.checked;
+      box.closest("tr").classList.toggle("out", !box.checked);
+    }
+  });
+  $("sessions").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-del]");
+    if (!b) return;
+    if (b.dataset.armed !== "1") {
+      b.dataset.armed = "1";
+      b.textContent = "Click again to delete";
+      b.classList.add("danger");
+      return;
+    }
+    const local = state.local.findIndex((s) => s.id === b.dataset.del);
+    if (local >= 0) {
+      state.local.splice(local, 1);
+      render();
+      return;
+    }
+    try {
+      await store.deleteSession(b.dataset.del);
+    } catch {
+      b.textContent = "Couldn't delete";
+    }
+  });
+
+  const pick = () => startUpload();
+  $("add").addEventListener("click", pick);
+  $("add2").addEventListener("click", pick);
+  let depth = 0;
+  document.addEventListener("dragenter", (e) => {
+    if (![...e.dataTransfer.types].includes("Files")) return;
+    depth++;
+    document.body.classList.add("dragging");
+  });
+  document.addEventListener("dragleave", () => {
+    depth = Math.max(0, depth - 1);
+    if (!depth) document.body.classList.remove("dragging");
+  });
+  document.addEventListener("dragover", (e) => e.preventDefault());
+  document.addEventListener("drop", (e) => {
+    e.preventDefault();
+    depth = 0;
+    document.body.classList.remove("dragging");
+    const files = [...e.dataTransfer.files].filter((f) => /\.csv$/i.test(f.name));
+    if (files.length) startUpload(files);
+  });
+
+  // Shot details on hover, and on tap for touch screens.
+  const tip = $("tip");
+  const show = (e) => {
+    const d = e.target.closest?.(".dot");
+    if (!d) {
+      tip.hidden = true;
+      return;
+    }
+    tip.textContent = d.dataset.tip;
+    tip.hidden = false;
+    place(e);
+  };
+  const place = (e) => {
+    if (tip.hidden) return;
+    const x = Math.max(8, Math.min(e.clientX + 16, window.innerWidth - tip.offsetWidth - 8));
+    const y = Math.max(8, e.clientY - tip.offsetHeight - 14);
+    tip.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  document.addEventListener("pointerover", show);
+  document.addEventListener("pointerdown", show);
+  document.addEventListener("pointermove", place);
+
+  const redraw = new ResizeObserver(() => {
+    if (!playerSessions().length) return;
+    drawPattern();
+    drawDistribution();
+    drawFlight();
+  });
+  for (const id of ["pattern", "hcarry", "tside", "progress"]) redraw.observe($(id));
+}
+
+bind();
+render();
+store.connect({
+  onSessions: (list) => {
+    state.sessions = list.filter((s) => s && s.player && s.date && Array.isArray(s.shots));
+    render();
+  },
+  onStatus: (s) => {
+    if (state.status === "ready" && s === "slow") return;
+    state.status = s;
+    render();
+  },
+});

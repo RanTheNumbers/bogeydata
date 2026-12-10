@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Range Log</title>
+    <meta name="description" content="Golf launch monitor sessions from GSPro, tracked by club." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,700&family=Libre+Franklin:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE: a clubhouse yardage book: calm, exact, numbers first, large print.
+         IDEA: the scorecard and range card at a Charlottesville course.
+         PICTURE: a real course photo behind the header, then a mown fairway with each club's shots.
+         COLOUR and TYPE: UVA Blue #232D4B and UVA Orange #E57200 lead, UVA light gray grounds; Libre Franklin (UVA's Franklin Gothic), Bodoni Moda italic for the title only.
+         LAYOUT: photo header with controls, figures, fairway with clubs, table, carry ladder, one-club charts, sessions. */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #121a30);
+        --soft: light-dark(#f1f1ef, #1a2440);
+        --ink: light-dark(#232d4b, #f1f1ef);
+        --ink2: light-dark(#454c5e, #c8cbd2);
+        --rule: light-dark(#dadada, #2e3958);
+        --grid: light-dark(#e6e6e3, #27314d);
+        --blue: light-dark(#232d4b, #8fa0d4);
+        --orange: light-dark(#e57200, #f08a2c);
+        --fair: light-dark(#d8eed1, #1d3324);
+        --fair2: light-dark(#cbe6c2, #22392a);
+        --rough: light-dark(#b8d9ac, #182b1e);
+        --line: light-dark(#5d8f4c, #6f9a62);
+        --c-wedge: #009fdf;
+        --c-iron: light-dark(#e57200, #f08a2c);
+        --c-wood: light-dark(#232d4b, #c8cbd2);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          19px/1.5 "Libre Franklin",
+          Arial,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h2 {
+        font-size: 28px;
+        line-height: 1.2;
+        font-weight: 700;
+        margin: 0 0 18px;
+      }
+      .band {
+        padding: clamp(32px, 5vw, 64px) max(5vw, 18px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .fig {
+        position: relative;
+      }
+      .fig > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      .tick {
+        font-size: 15px;
+        fill: var(--ink2);
+      }
+      .side {
+        font-weight: 600;
+        fill: var(--ink);
+      }
+      .val {
+        font-size: 15px;
+        font-weight: 600;
+        fill: var(--ink);
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: 2px;
+      }
+      .btn {
+        min-height: 50px;
+        padding: 0 22px;
+        border-radius: 6px;
+        border: 2px solid var(--rule);
+        background: var(--bg);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn.quiet {
+        min-height: 48px;
+        font-weight: 600;
+      }
+      .btn.danger {
+        border-color: #df1e43;
+        color: light-dark(#b0102f, #ff8fa3);
+      }
+      select,
+      input {
+        min-height: 50px;
+        font-size: 19px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 2px solid var(--rule);
+        background: var(--bg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      header {
+        position: relative;
+        color: #fff;
+        background: #232d4b url("img/course.jpg") center 40% / cover no-repeat;
+      }
+      header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgb(35 45 75 / 0.94) 0%,
+          rgb(35 45 75 / 0.8) 45%,
+          rgb(35 45 75 / 0.25) 100%
+        );
+      }
+      header .wrap {
+        position: relative;
+      }
+      header {
+        border-bottom: 6px solid #e57200;
+      }
+      h1 {
+        font:
+          italic 700 clamp(48px, 7vw, 76px) / 1 "Bodoni Moda",
+          Didot,
+          serif;
+        margin: 0 0 28px;
+        letter-spacing: -0.5px;
+      }
+      .ctl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .segs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 8px;
+        background: rgb(255 255 255 / 0.14);
+      }
+      .seg {
+        min-height: 48px;
+        min-width: 84px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .seg[aria-pressed="true"] {
+        background: #fff;
+        color: #232d4b;
+      }
+      header select {
+        background: rgb(255 255 255 / 0.95);
+        color: #232d4b;
+        border-color: transparent;
+        max-width: 300px;
+      }
+      #add {
+        background: #e57200;
+        border-color: #e57200;
+        color: #fff;
+      }
+      #status {
+        margin: 18px 0 0;
+        font-weight: 600;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    </style>
+    <header class="band">
+      <div class="wrap">
+        <h1>Range Log</h1>
+        <div class="ctl">
+          <div class="segs" id="players" role="group" aria-label="Player"></div>
+          <label
+            ><span class="sr">Sessions to show</span
+            ><select id="range"></select
+          ></label>
+          <button type="button" class="btn" id="add">Add session</button>
+        </div>
+        <p id="status" role="status" hidden></p>
+      </div>
+    </header>
+
+    <style>
+      #empty {
+        text-align: center;
+      }
+      .figs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 28px;
+      }
+      .figs div {
+        background: var(--soft);
+        border-radius: 8px;
+        padding: 18px 22px;
+      }
+      .figs b {
+        display: block;
+        font-size: clamp(34px, 4vw, 46px);
+        line-height: 1.1;
+        font-weight: 700;
+      }
+      .figs span {
+        color: var(--ink2);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: start;
+      }
+      #pattern {
+        height: clamp(520px, 78vh, 720px);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--fair);
+      }
+      .clab {
+        font:
+          700 16px "Libre Franklin",
+          sans-serif;
+        fill: var(--ink);
+        paint-order: stroke;
+        stroke: var(--fair);
+        stroke-width: 5px;
+        stroke-linejoin: round;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        color: var(--ink2);
+      }
+      .legend span,
+      .ch {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .rowhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .rowhead h2 {
+        margin: 0;
+      }
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #pattern {
+          height: 560px;
+        }
+      }
+    </style>
+    <section class="band" id="empty" hidden>
+      <h2>No sessions yet</h2>
+      <button type="button" class="btn" id="add2">Add session</button>
+    </section>
+
+    <main id="main" hidden>
+      <section class="band">
+        <div class="wrap">
+          <div class="hero">
+            <figure class="fig" id="pattern" style="margin: 0"></figure>
+            <div>
+              <div class="clubhead">
+                <h2>Shot pattern</h2>
+                <label
+                  ><span class="sr">Club on the fairway</span
+                  ><select id="pclub" class="clubsel"></select
+                ></label>
+              </div>
+              <div class="legend" id="legend"></div>
+              <div class="figs" id="figs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <style>
+        table {
+          border-collapse: collapse;
+          width: 100%;
+          font-variant-numeric: tabular-nums;
+        }
+        th,
+        td {
+          padding: 12px 10px;
+          text-align: right;
+          border-bottom: 1px solid var(--rule);
+          white-space: nowrap;
+          vertical-align: middle;
+        }
+        thead th {
+          white-space: normal;
+          min-width: 4.5em;
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--ink2);
+          vertical-align: bottom;
+        }
+        th:first-child,
+        td:first-child {
+          text-align: left;
+        }
+        tbody th {
+          font-weight: 700;
+        }
+        tbody tr:hover {
+          background: var(--soft);
+        }
+      </style>
+      <section class="band" style="padding-top: 0">
+        <div class="wrap">
+          <h2>Club averages</h2>
+          <div class="scroll"><table id="tbl"></table></div>
+        </div>
+      </section>
+
+      <style>
+        .lrow {
+          display: grid;
+          grid-template-columns: 170px minmax(0, 1fr) 56px;
+          gap: 18px;
+          align-items: center;
+          min-height: 48px;
+          border-bottom: 1px solid var(--grid);
+        }
+        .lname {
+          font-weight: 600;
+        }
+        .ltrack {
+          position: relative;
+          height: 28px;
+        }
+        .lrange {
+          position: absolute;
+          top: 9px;
+          height: 10px;
+          min-width: 10px;
+          border-radius: 5px;
+          background: light-dark(#c8cbd2, #3a4668);
+        }
+        .ldot {
+          position: absolute;
+          top: 4px;
+          width: 20px;
+          height: 20px;
+          margin-left: -10px;
+          border-radius: 50%;
+          background: var(--orange);
+          border: 3px solid var(--bg);
+        }
+        .lval {
+          text-align: right;
+          font-weight: 700;
+          font-size: 21px;
+          font-variant-numeric: tabular-nums;
+        }
+        .laxis {
+          border-bottom: 2px solid var(--rule);
+          min-height: 36px;
+        }
+        .laxis .ltrack span {
+          position: absolute;
+          transform: translateX(-50%);
+          font-size: 15px;
+          color: var(--ink2);
+          top: 2px;
+        }
+        .laxis .lval {
+          font-size: 15px;
+          font-weight: 400;
+          color: var(--ink2);
+        }
+        @media (max-width: 600px) {
+          .lrow {
+            grid-template-columns: 112px minmax(0, 1fr) 44px;
+            gap: 10px;
+          }
+          .lname {
+            font-size: 16px;
+          }
+        }
+      </style>
+      <section class="band" style="background: var(--soft)">
+        <div class="wrap">
+          <h2>Carry by club</h2>
+          <div id="ladder"></div>
+        </div>
+      </section>
+
+      <style>
+        .clubhead {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 14px 22px;
+          align-items: center;
+          margin-bottom: 26px;
+        }
+        .clubhead h2 {
+          margin: 0;
+        }
+        .clubsel {
+          font-weight: 700;
+          min-width: 220px;
+        }
+        .grid2 {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: clamp(24px, 4vw, 56px);
+        }
+        .card h3 {
+          font-size: 21px;
+          font-weight: 700;
+          margin: 0 0 8px;
+        }
+        #hcarry,
+        #hspeed {
+          height: 300px;
+        }
+        #tside {
+          height: 320px;
+        }
+        #ttop {
+          height: 260px;
+        }
+        #progress {
+          height: 300px;
+        }
+        .stack {
+          display: grid;
+          gap: clamp(28px, 4vw, 48px);
+        }
+        .ph {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px 18px;
+          align-items: center;
+          margin-bottom: 8px;
+        }
+        .ph h3 {
+          margin: 0;
+        }
+        @media (max-width: 860px) {
+          .grid2 {
+            grid-template-columns: minmax(0, 1fr);
+          }
+        }
+      </style>
+      <section class="band">
+        <div class="wrap">
+          <div class="clubhead">
+            <h2>Shot distribution</h2>
+            <label
+              ><span class="sr">Club for shot distribution</span
+              ><select id="dclub" class="clubsel"></select
+            ></label>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <h3>Carry (yds)</h3>
+              <div class="fig" id="hcarry"></div>
+            </div>
+            <div class="card">
+              <h3>Club speed (mph)</h3>
+              <div class="fig" id="hspeed"></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top: clamp(28px, 4vw, 48px)">
+            <div class="ph">
+              <h3>By session</h3>
+              <label
+                ><span class="sr">Measure</span
+                ><select id="metric"></select
+              ></label>
+            </div>
+            <div class="fig" id="progress"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" style="background: var(--soft)">
+        <div class="wrap">
+          <div class="clubhead">
+            <h2>Ball flight</h2>
+            <label
+              ><span class="sr">Club for ball flight</span
+              ><select id="fclub" class="clubsel"></select
+            ></label>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <h3>Side view</h3>
+              <div class="fig" id="tside"></div>
+            </div>
+            <div class="card">
+              <h3>From above</h3>
+              <div class="fig" id="ttop"></div>
+            </div>
+          </div>
+          <div class="legend" id="flegend" style="margin-top: 18px"></div>
+        </div>
+      </section>
+
+      <style>
+        .ses {
+          border-bottom: 1px solid var(--rule);
+        }
+        .ses summary {
+          min-height: 60px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px 18px;
+          align-items: center;
+          cursor: pointer;
+          padding: 10px 0;
+        }
+        .ses summary span {
+          color: var(--ink2);
+        }
+        .shots td,
+        .shots th {
+          padding: 8px 10px;
+          font-size: 17px;
+        }
+        .shots input {
+          width: 26px;
+          height: 26px;
+          min-height: 0;
+          accent-color: var(--orange);
+        }
+        .shots td:first-child {
+          text-align: center;
+        }
+        tr.out td {
+          color: var(--ink2);
+          text-decoration: line-through;
+        }
+        tr.out td:first-child {
+          text-decoration: none;
+        }
+        .sesfoot {
+          display: flex;
+          justify-content: flex-end;
+        }
+      </style>
+      <section class="band">
+        <div class="wrap">
+          <h2>Sessions</h2>
+          <div id="sessions"></div>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      body.dragging::after {
+        content: "Drop the GSPro file here";
+        position: fixed;
+        inset: 12px;
+        display: grid;
+        place-items: center;
+        border: 4px dashed var(--orange);
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        font-size: 32px;
+        font-weight: 700;
+        z-index: 10;
+        pointer-events: none;
+      }
+      dialog {
+        border: 0;
+        border-radius: 10px;
+        padding: 28px;
+        width: min(600px, calc(100vw - 24px));
+        background: var(--bg);
+        color: var(--ink);
+        box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 0.5);
+      }
+      #uplist {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0;
+        display: grid;
+        gap: 16px;
+      }
+      #uplist li {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+        border: 2px solid var(--rule);
+        border-radius: 8px;
+      }
+      #uplist li span {
+        color: var(--ink2);
+      }
+      #uplist label {
+        display: grid;
+        gap: 4px;
+      }
+      .err {
+        color: light-dark(#b0102f, #ff8fa3) !important;
+      }
+      .dact {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+      #upmsg {
+        color: light-dark(#b0102f, #ff8fa3);
+        min-height: 1em;
+      }
+      .whobtns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin: 8px 0 24px;
+      }
+      .who {
+        min-height: 72px;
+        font-size: 24px;
+        background: #232d4b;
+        border-color: #232d4b;
+        color: #fff;
+      }
+      #upsave {
+        background: #e57200;
+        border-color: #e57200;
+        color: #fff;
+      }
+      #tip {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 20;
+        pointer-events: none;
+        background: #232d4b;
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 6px;
+        font-size: 17px;
+        max-width: 320px;
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+      }
+    </style>
+    <dialog id="who" aria-labelledby="whotitle">
+      <h2 id="whotitle">Whose session?</h2>
+      <div class="whobtns" id="whobtns"></div>
+      <div class="dact">
+        <button type="button" class="btn" id="whocancel">Cancel</button>
+      </div>
+    </dialog>
+    <dialog id="up" aria-labelledby="uptitle">
+      <h2 id="uptitle">Add session</h2>
+      <ul id="uplist"></ul>
+      <p id="upmsg" role="alert"></p>
+      <div class="dact">
+        <button type="button" class="btn" id="upcancel">Cancel</button>
+        <button type="button" class="btn" id="upsave">Save</button>
+      </div>
+    </dialog>
+    <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
+    <div id="tip" hidden></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

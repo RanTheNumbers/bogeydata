@@ -1,0 +1,145 @@
+// HTML builders for the page's tables, lists and controls. Each takes plain data
+// and returns markup; app.js decides when to call them.
+import { clubFamily, clubName, compareClubs, FAMILIES } from "./clubs.js";
+import { esc, marker, niceTicks } from "./charts.js";
+import { fmt, signed, lr, fmtShort, fmtLong, plural } from "./format.js";
+
+export function playerButtons(names, current) {
+  return names
+    .map(
+      (n) =>
+        `<button type="button" class="seg" aria-pressed="${n === current}" data-player="${esc(n)}">${esc(n)}</button>`,
+    )
+    .join("");
+}
+
+export function rangeOptions(sessions, current) {
+  const opts = [
+    ["all", `All sessions (${sessions.length})`],
+    ["last", "Latest session"],
+    ...(sessions.length > 3 ? [["last3", "Last 3 sessions"]] : []),
+    ...sessions
+      .slice()
+      .reverse()
+      .map((s) => [`s:${s.id}`, fmtLong(s.date)]),
+  ];
+  return opts
+    .map(
+      ([v, l]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}>${esc(l)}</option>`,
+    )
+    .join("");
+}
+
+export function figures({ shots, sessions, clubs, latest }) {
+  return [
+    [shots, shots === 1 ? "shot" : "shots"],
+    [sessions, sessions === 1 ? "session" : "sessions"],
+    [clubs, clubs === 1 ? "club" : "clubs"],
+    [fmtShort(latest), "latest session"],
+  ]
+    .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`)
+    .join("");
+}
+
+export function familyIcon(family, size = 16) {
+  const shape = FAMILIES.find((f) => f.id === family).shape;
+  const c = size / 2;
+  return `<svg width="${size}" height="${size}" aria-hidden="true">${marker(shape, c, c + 0.5, size * 0.78, `fill="var(--c-${family})"`)}</svg>`;
+}
+
+export function legend(clubs) {
+  return FAMILIES.filter((f) => clubs.some((c) => clubFamily(c) === f.id))
+    .map((f) => `<span>${familyIcon(f.id)}${esc(f.label)}</span>`)
+    .join("");
+}
+
+const COLS = [
+  [
+    "Club",
+    (r) => `<span class="ch">${familyIcon(clubFamily(r.club))}${esc(clubName(r.club))}</span>`,
+  ],
+  ["Shots", (r) => r.n],
+  ["Carry (yds)", (r) => fmt(r.carry)],
+  ["Total (yds)", (r) => fmt(r.total)],
+  ["Club speed (mph)", (r) => fmt(r.clubSpeed)],
+  ["Smash", (r) => fmt(r.smash, 2)],
+  ["Launch (°)", (r) => fmt(r.launch, 1)],
+  ["Attack (°)", (r) => signed(r.aoa)],
+  ["Path (°)", (r) => signed(r.path)],
+  ["Spin", (r) => (r.backSpin == null ? "–" : Math.round(r.backSpin).toLocaleString("en-US"))],
+  ["Height (ft)", (r) => (r.peak == null ? "–" : fmt(r.peak * 3))],
+  ["Offline (yds)", (r) => lr(r.offline)],
+];
+
+export function averagesTable(rows) {
+  const head = COLS.map(([h]) => `<th scope="col">${esc(h)}</th>`).join("");
+  const body = rows
+    .map(
+      (r) =>
+        `<tr>${COLS.map(([, f], i) => (i ? `<td>${f(r)}</td>` : `<th scope="row">${f(r)}</th>`)).join("")}</tr>`,
+    )
+    .join("");
+  return `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+}
+
+// One row per club on a shared yardage scale: a bar from shortest to longest
+// carry and a dot at the average, so overlaps between clubs show at a glance.
+export function carryLadder(rows) {
+  const max = Math.ceil(Math.max(...rows.map((r) => r.carryMax)) / 25) * 25;
+  const min = Math.max(0, Math.floor((Math.min(...rows.map((r) => r.carryMin)) - 5) / 25) * 25);
+  const pos = (v) => `${((v - min) / (max - min)) * 100}%`;
+  const width = (v) => `${(v / (max - min)) * 100}%`;
+  const ticks = niceTicks(min, max, 6)
+    .map((t) => `<span style="left:${pos(t)}">${t}</span>`)
+    .join("");
+  const body = rows
+    .map(
+      (
+        r,
+      ) => `<div class="lrow" title="${esc(`${clubName(r.club)}: ${fmt(r.carryMin)} to ${fmt(r.carryMax)} yds`)}">
+        <span class="lname">${esc(clubName(r.club))}</span>
+        <span class="ltrack"><i class="lrange" style="left:${pos(r.carryMin)};width:${width(r.carryMax - r.carryMin)}"></i><i class="ldot" style="left:${pos(r.carry)}"></i></span>
+        <span class="lval">${fmt(r.carry)}</span></div>`,
+    )
+    .join("");
+  return `<div class="lrow laxis"><span></span><span class="ltrack">${ticks}</span><span class="lval">yds</span></div>${body}`;
+}
+
+export function clubOptions(clubs, current) {
+  const all = `<option value="all"${current === "all" ? " selected" : ""}>All clubs</option>`;
+  return (
+    all +
+    clubs
+      .map(
+        (c) =>
+          `<option value="${esc(c)}"${c === current ? " selected" : ""}>${esc(clubName(c))}</option>`,
+      )
+      .join("")
+  );
+}
+
+export function sessionList(sessions, localIds) {
+  return sessions
+    .map((s) => {
+      const out = new Set(s.excluded || []);
+      const clubs = [...new Set(s.shots.map((x) => x.club))].sort(compareClubs).map(clubName);
+      const rows = s.shots
+        .map(
+          (x, i) => `<tr class="${out.has(i) ? "out" : ""}">
+          <td><input type="checkbox" aria-label="Count shot ${i + 1}" data-ses="${esc(s.id)}" data-i="${i}"${out.has(i) ? "" : " checked"}></td>
+          <td>${esc(clubName(x.club))}</td><td>${fmt(x.carry)}</td><td>${fmt(x.total)}</td><td>${fmt(x.clubSpeed)}</td>
+          <td>${fmt(x.smash, 2)}</td><td>${fmt(x.launch, 1)}</td><td>${signed(x.aoa)}</td><td>${signed(x.path)}</td>
+          <td>${x.backSpin == null ? "–" : Math.round(x.backSpin).toLocaleString("en-US")}</td><td>${x.peak == null ? "–" : fmt(x.peak * 3)}</td><td>${lr(x.offline)}</td></tr>`,
+        )
+        .join("");
+      const unsaved = localIds.has(s.id) ? " · not saved" : "";
+      return `<details class="ses"><summary><b>${esc(fmtLong(s.date))}</b>
+        <span>${plural(s.shots.length - out.size, "shot")} · ${esc(clubs.join(", "))}${unsaved}</span></summary>
+        <div class="scroll"><table class="shots"><thead><tr><th scope="col">Count</th><th scope="col">Club</th>
+        <th scope="col">Carry</th><th scope="col">Total</th><th scope="col">Club speed</th><th scope="col">Smash</th>
+        <th scope="col">Launch</th><th scope="col">Attack</th><th scope="col">Path</th><th scope="col">Spin</th>
+        <th scope="col">Height</th><th scope="col">Offline</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="sesfoot"><button type="button" class="btn quiet" data-del="${esc(s.id)}">Delete session</button></p></details>`;
+    })
+    .join("");
+}

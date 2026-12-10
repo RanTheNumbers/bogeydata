@@ -1,0 +1,152 @@
+// Pure math over shot records. No DOM, no clock.
+import { compareClubs } from "./clubs.js";
+
+export function mean(xs) {
+  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+}
+
+export function sd(xs) {
+  if (xs.length < 2) return null;
+  const m = mean(xs);
+  return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1));
+}
+
+const values = (shots, key) => shots.map((s) => s[key]).filter((v) => v != null);
+
+// Shot-pattern ellipse in yards. k = 2 standard deviations holds about 86% of shots
+// for a normal 2D spread. Needs 3+ shots.
+export const PATTERN_K = 2;
+
+export function patternEllipse(shots, k = PATTERN_K) {
+  const pts = shots.filter((s) => s.offline != null && s.carry != null);
+  if (pts.length < 3) return null;
+  const cx = mean(pts.map((p) => p.offline));
+  const cy = mean(pts.map((p) => p.carry));
+  let sxx = 0;
+  let syy = 0;
+  let sxy = 0;
+  for (const p of pts) {
+    const dx = p.offline - cx;
+    const dy = p.carry - cy;
+    sxx += dx * dx;
+    syy += dy * dy;
+    sxy += dx * dy;
+  }
+  const n = pts.length - 1;
+  [sxx, syy, sxy] = [sxx / n, syy / n, sxy / n];
+  const tr = sxx + syy;
+  const det = sxx * syy - sxy * sxy;
+  const disc = Math.sqrt(Math.max(0, (tr * tr) / 4 - det));
+  const l1 = tr / 2 + disc;
+  const l2 = Math.max(0, tr / 2 - disc);
+  const angle = Math.abs(sxy) < 1e-9 ? (sxx >= syy ? 0 : Math.PI / 2) : Math.atan2(l1 - sxx, sxy);
+  // Floor the narrow side at 1.5 yds so near-straight lines of shots still read as ovals.
+  return { cx, cy, a: k * Math.sqrt(l1), b: Math.max(1.5, k * Math.sqrt(l2)), angle };
+}
+
+// Points around the ellipse, in yards, so any axis scaling draws it correctly.
+export function ellipsePoints(e, steps = 72) {
+  const out = [];
+  for (let i = 0; i < steps; i++) {
+    const t = (i / steps) * 2 * Math.PI;
+    const x = e.a * Math.cos(t);
+    const y = e.b * Math.sin(t);
+    out.push({
+      x: e.cx + x * Math.cos(e.angle) - y * Math.sin(e.angle),
+      y: e.cy + x * Math.sin(e.angle) + y * Math.cos(e.angle),
+    });
+  }
+  return out;
+}
+
+export function groupByClub(shots) {
+  const map = new Map();
+  for (const s of shots) {
+    if (!map.has(s.club)) map.set(s.club, []);
+    map.get(s.club).push(s);
+  }
+  return new Map([...map.entries()].sort((a, b) => compareClubs(a[0], b[0])));
+}
+
+const AVG_KEYS = [
+  "carry",
+  "total",
+  "clubSpeed",
+  "ballSpeed",
+  "smash",
+  "launch",
+  "aoa",
+  "path",
+  "backSpin",
+  "offline",
+  "peak",
+];
+
+export function clubSummary(club, shots) {
+  const row = { club, n: shots.length };
+  for (const k of AVG_KEYS) row[k] = mean(values(shots, k));
+  row.carryMin = Math.min(...values(shots, "carry"));
+  row.carryMax = Math.max(...values(shots, "carry"));
+  return row;
+}
+
+export function clubTable(shots) {
+  return [...groupByClub(shots)].map(([club, list]) => clubSummary(club, list));
+}
+
+// Metrics the progress chart can plot. "fn" turns one session's shots into a number.
+export const PROGRESS_METRICS = [
+  { id: "carry", label: "Carry (yds)", digits: 0, fn: (s) => mean(values(s, "carry")) },
+  {
+    id: "clubSpeed",
+    label: "Club speed (mph)",
+    digits: 1,
+    fn: (s) => mean(values(s, "clubSpeed")),
+  },
+  { id: "smash", label: "Smash factor", digits: 2, fn: (s) => mean(values(s, "smash")) },
+  { id: "launch", label: "Launch angle (°)", digits: 1, fn: (s) => mean(values(s, "launch")) },
+  { id: "aoa", label: "Attack angle (°)", digits: 1, fn: (s) => mean(values(s, "aoa")) },
+  { id: "path", label: "Club path (°)", digits: 1, fn: (s) => mean(values(s, "path")) },
+  { id: "backSpin", label: "Spin", digits: 0, fn: (s) => mean(values(s, "backSpin")) },
+  { id: "peak", label: "Height (ft)", digits: 0, fn: (s) => mean(values(s, "peak")) * 3, scale: 3 },
+];
+
+// One point per session that has shots with this club ("all" for every club).
+export function progressSeries(sessions, club, metricId) {
+  const metric = PROGRESS_METRICS.find((m) => m.id === metricId);
+  const out = [];
+  for (const ses of sessions) {
+    const shots = club === "all" ? ses.shots : ses.shots.filter((s) => s.club === club);
+    const v = shots.length ? metric.fn(shots) : null;
+    if (v == null) continue;
+    const raw = values(shots, metric.id).map((x) => x * (metric.scale || 1));
+    out.push({
+      sessionId: ses.id,
+      date: ses.date,
+      value: v,
+      n: shots.length,
+      min: raw.length ? Math.min(...raw) : null,
+      max: raw.length ? Math.max(...raw) : null,
+    });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Frequency bins for a histogram. Step grows with the spread so there are about
+// eight bars, never narrower than minStep.
+export function histogram(xs, minStep) {
+  if (!xs.length) return [];
+  const lo = Math.min(...xs);
+  const hi = Math.max(...xs);
+  const raw = Math.max(minStep, (hi - lo) / 8);
+  const step = [1, 2, 5, 10, 20, 25, 50].map((m) => m * minStep).find((s) => s >= raw) ?? raw;
+  const start = Math.floor(lo / step) * step;
+  const count = Math.floor((hi - start) / step) + 1;
+  const bins = Array.from({ length: count }, (_, i) => ({
+    lo: start + i * step,
+    hi: start + (i + 1) * step,
+    n: 0,
+  }));
+  for (const x of xs) bins[Math.min(count - 1, Math.floor((x - start) / step))].n++;
+  return bins.map((b) => ({ ...b, pct: b.n / xs.length }));
+}
