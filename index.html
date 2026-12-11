@@ -425,7 +425,7 @@
         th,
         td {
           padding: 12px 10px;
-          text-align: right;
+          text-align: center;
           border-bottom: 1px solid var(--rule);
           white-space: nowrap;
           vertical-align: middle;
@@ -443,6 +443,13 @@
         th:first-child,
         td:first-child {
           text-align: left;
+        }
+        #tbl {
+          table-layout: fixed;
+          min-width: 1000px;
+        }
+        #tbl th:first-child {
+          width: 200px;
         }
         tbody th {
           font-weight: 700;
