@@ -21,7 +21,7 @@ const state = {
   local: [], // uploaded while saving is unavailable
   status: "loading",
   player: remembered("player"),
-  range: "all",
+  range: "last",
   // Club picked in each section's dropdown, or "all".
   pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
   metric: "carry",
@@ -87,7 +87,7 @@ function render() {
   if (!names.includes(state.player)) state.player = names[0];
   const list = playerSessions();
   if (state.range.startsWith("s:") && !list.some((s) => s.id === state.range.slice(2)))
-    state.range = "all";
+    state.range = "last";
   $("players").innerHTML = views.playerButtons(names, state.player);
   $("range").innerHTML = views.rangeOptions(list, state.range);
   renderStatus();
@@ -214,7 +214,7 @@ function bind() {
     const b = e.target.closest("[data-player]");
     if (!b) return;
     state.player = b.dataset.player;
-    state.range = "all";
+    state.range = "last";
     state.pick = { pattern: "all", dist: "all", flight: "all", progress: "all" };
     remember("player", state.player);
     render();

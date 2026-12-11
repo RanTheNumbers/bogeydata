@@ -124,7 +124,7 @@ async function saveUploads() {
     ctx.state.player = p.player;
     ctx.remember("player", p.player);
   }
-  ctx.state.range = "all";
+  ctx.state.range = "last";
   if (skipped.length) {
     $("upmsg").textContent = `Already uploaded: ${skipped.join(", ")}`;
     $("upsave").disabled = false;
