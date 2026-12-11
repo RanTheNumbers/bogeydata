@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=33a37442fb";
-import { esc, marker, niceTicks } from "./charts.js?v=33a37442fb";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=33a37442fb";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=29447c1814";
+import { esc, marker, niceTicks } from "./charts.js?v=29447c1814";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=29447c1814";
 
 export function playerButtons(names, current) {
   return names
@@ -56,23 +56,21 @@ export function figures(sum) {
     .join("");
 }
 
-export function familyIcon(family, size = 16) {
-  const shape = FAMILIES.find((f) => f.id === family).shape;
+export function clubIcon(club, color, size = 16) {
+  const shape = FAMILIES.find((f) => f.id === clubFamily(club)).shape;
   const c = size / 2;
-  return `<svg width="${size}" height="${size}" aria-hidden="true">${marker(shape, c, c + 0.5, size * 0.78, `fill="var(--c-${family})"`)}</svg>`;
+  return `<svg width="${size}" height="${size}" aria-hidden="true">${marker(shape, c, c + 0.5, size * 0.78, `fill="${color}"`)}</svg>`;
 }
 
-export function legend(clubs) {
-  return FAMILIES.filter((f) => clubs.some((c) => clubFamily(c) === f.id))
-    .map((f) => `<span>${familyIcon(f.id)}${esc(f.label)}</span>`)
+// items: [{ club, color }]
+export function legend(items) {
+  return items
+    .map((i) => `<li>${clubIcon(i.club, i.color, 18)}${esc(clubName(i.club))}</li>`)
     .join("");
 }
 
 const COLS = [
-  [
-    ["Club"],
-    (r) => `<span class="ch">${familyIcon(clubFamily(r.club))}${esc(clubName(r.club))}</span>`,
-  ],
+  [["Club"], (r) => `<span class="ch">${clubIcon(r.club, r.color)}${esc(clubName(r.club))}</span>`],
   [["Shots"], (r) => r.n],
   [["Carry", "yds"], (r) => fmt(r.carry)],
   [["Total", "yds"], (r) => fmt(r.total)],

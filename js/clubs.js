@@ -71,3 +71,21 @@ export function clubName(code) {
 // Putting is tracked by the launch monitor but its carry numbers are meaningless
 // (GSPro reports over 1,000 yds), so putts never count anywhere.
 export const isPutt = (shot) => shot.club === "PT";
+
+// One color per club in view, handed out in bag order so neighboring clubs never share one.
+// Checked against the dark fairway: every pair differs clearly to normal color vision.
+export const CLUB_COLORS = [
+  "#38b6ff",
+  "#f5a02c",
+  "#ff70d0",
+  "#f0e050",
+  "#9d7bff",
+  "#f2f2f2",
+  "#ff3535",
+  "#3fe0a0",
+];
+
+export function clubColors(clubs) {
+  const sorted = [...new Set(clubs)].sort(compareClubs);
+  return new Map(sorted.map((c, i) => [c, CLUB_COLORS[i % CLUB_COLORS.length]]));
+}

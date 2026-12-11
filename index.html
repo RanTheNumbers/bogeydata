@@ -23,7 +23,7 @@
          COLOUR and TYPE: UVA Blue #232D4B and UVA Orange #E57200 lead, UVA light gray grounds; Libre Franklin (UVA's Franklin Gothic), Bodoni Moda italic for the title only.
          LAYOUT: photo header with controls, figures, fairway with clubs, table, carry ladder, one-club charts, sessions. */
       :root {
-        color-scheme: light dark;
+        color-scheme: dark;
         --bg: light-dark(#ffffff, #121a30);
         --soft: light-dark(#f1f1ef, #1a2440);
         --ink: light-dark(#232d4b, #f1f1ef);
@@ -39,12 +39,6 @@
         --c-wedge: #009fdf;
         --c-iron: light-dark(#e57200, #f08a2c);
         --c-wood: light-dark(#232d4b, #c8cbd2);
-      }
-      :root[data-theme="light"] {
-        color-scheme: light;
-      }
-      :root[data-theme="dark"] {
-        color-scheme: dark;
       }
       * {
         box-sizing: border-box;
@@ -275,7 +269,7 @@
         width: 136px;
         padding-inline: 10px;
       }
-      .figwrap {
+      .plot {
         position: relative;
         min-width: 0;
       }
@@ -360,9 +354,32 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px 22px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
         color: var(--ink2);
       }
-      .legend span,
+      .figwrap {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .clublegend {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding-top: 8px;
+        font-size: 17px;
+        white-space: nowrap;
+      }
+      .clublegend:empty {
+        display: none;
+      }
+      .figwrap:has(.clublegend:empty) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .legend li,
       .ch {
         display: inline-flex;
         gap: 8px;
@@ -379,6 +396,14 @@
         margin: 0;
       }
       @media (max-width: 860px) {
+        .figwrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .clublegend {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 6px 20px;
+        }
         .hero {
           grid-template-columns: minmax(0, 1fr);
         }
@@ -397,10 +422,13 @@
         <div class="wrap">
           <div class="hero">
             <div class="figwrap">
-              <figure class="fig" id="pattern" style="margin: 0"></figure>
-              <label class="mishit totalbox"
-                ><input type="checkbox" id="total" /> Total</label
-              >
+              <ul class="legend clublegend" id="legend" aria-label="Clubs"></ul>
+              <div class="plot">
+                <figure class="fig" id="pattern" style="margin: 0"></figure>
+                <label class="mishit totalbox"
+                  ><input type="checkbox" id="total" /> Total</label
+                >
+              </div>
             </div>
             <div>
               <div class="clubhead patternhead">
@@ -425,7 +453,6 @@
                   ></label
                 >
               </div>
-              <div class="legend" id="legend"></div>
               <div class="figs" id="figs"></div>
             </div>
           </div>
@@ -653,7 +680,12 @@
               <div class="fig" id="ttop"></div>
             </div>
           </div>
-          <div class="legend" id="flegend" style="margin-top: 18px"></div>
+          <ul
+            class="legend"
+            id="flegend"
+            aria-label="Clubs"
+            style="margin-top: 18px"
+          ></ul>
         </div>
       </section>
 
@@ -865,6 +897,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=33a37442fb"></script>
+    <script type="module" src="js/app.js?v=29447c1814"></script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 // SVG markup builders. Each takes sizes and data and returns a string;
 // the app puts it in the page and reads data-tip for hover text.
-import { ellipsePoints } from "./stats.js?v=33a37442fb";
-import { FAMILIES } from "./clubs.js?v=33a37442fb";
+import { ellipsePoints } from "./stats.js?v=29447c1814";
+import { FAMILIES } from "./clubs.js?v=29447c1814";
 
 export function esc(v) {
   return String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -34,7 +34,7 @@ const shapeOf = (family) => FAMILIES.find((f) => f.id === family).shape;
 const leftRight = (v) =>
   Math.abs(v) < 0.5 ? "on line" : `${Math.abs(v).toFixed(0)} ${v < 0 ? "L" : "R"}`;
 
-// clubs: [{ club, name, family, shots: [{ offline, carry, total, date }], ellipse }]
+// clubs: [{ club, name, family, color, shots: [{ offline, carry, total, date }], ellipse }]
 // key picks the distance up the page: "carry" or "total".
 export function dispersionSvg({ W, H, clubs, key = "carry" }) {
   const all = clubs.flatMap((c) => c.shots);
@@ -46,9 +46,14 @@ export function dispersionSvg({ W, H, clubs, key = "carry" }) {
   // Width follows the shots, not the ovals, so one stretched oval can't squash the view.
   const maxAbs = Math.max(...all.map((s) => Math.abs(s.offline)));
   const X = Math.max(30, Math.ceil((maxAbs + 8) / 10) * 10);
-  const carries = all.map((s) => s[key]);
-  const yMin = Math.max(0, Math.floor((Math.min(...carries) - 20) / 10) * 10);
-  const yMax = Math.ceil((Math.max(...carries) + 20) / 10) * 10;
+  // Height covers the shots and every oval whole, with room above for the club labels.
+  const ovalYs = clubs.flatMap((c) =>
+    c.ellipse ? ellipsePoints(c.ellipse, 48).map((p) => p.y) : [],
+  );
+  const lows = [...all.map((s) => s[key] - 20), ...ovalYs.map((y) => y - 5)];
+  const highs = [...all.map((s) => s[key] + 20), ...ovalYs.map((y) => y + 15)];
+  const yMin = Math.max(0, Math.floor(Math.min(...lows) / 10) * 10);
+  const yMax = Math.ceil(Math.max(...highs) / 10) * 10;
   const sx = (x) => padL + ((x + X) / (2 * X)) * (W - padL - 6);
   const sy = (y) => padT + (1 - (y - yMin) / (yMax - yMin)) * (H - padT - padB);
   const parts = [
@@ -86,7 +91,8 @@ export function dispersionSvg({ W, H, clubs, key = "carry" }) {
   }
   // Yards off the target line: plain numbers, with "Left" and "Right" at the edges.
   for (const t of niceTicks(-X, X, narrow ? 4 : 6)) {
-    if (Math.abs(t) >= X) continue;
+    // Skip numbers that would run into the "Left" and "Right" labels.
+    if (Math.abs(t) >= X || sx(t) - padL < 56 || W - sx(t) < 60) continue;
     parts.push(
       `<text x="${sx(t)}" y="${H - 9}" text-anchor="middle" class="tick">${Math.abs(t)}</text>`,
     );
@@ -103,7 +109,7 @@ export function dispersionSvg({ W, H, clubs, key = "carry" }) {
         .map((p, i) => `${i ? "L" : "M"}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`)
         .join("") + "Z";
     parts.push(
-      `<path d="${d}" fill="var(--c-${c.family})" fill-opacity=".16" stroke="var(--c-${c.family})" stroke-width="1.5" clip-path="url(#plot)"/>`,
+      `<path d="${d}" fill="${c.color}" fill-opacity=".14" stroke="${c.color}" stroke-width="1.5" clip-path="url(#plot)"/>`,
     );
   }
   for (const c of clubs) {
@@ -115,7 +121,7 @@ export function dispersionSvg({ W, H, clubs, key = "carry" }) {
           sx(s.offline),
           sy(s[key]),
           10,
-          `class="dot" fill="var(--c-${c.family})" stroke="var(--fair)" stroke-width="1.5" data-tip="${esc(tip)}"`,
+          `class="dot" fill="${c.color}" stroke="var(--fair)" stroke-width="1.5" data-tip="${esc(tip)}"`,
         ),
       );
     }
