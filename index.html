@@ -690,6 +690,21 @@
         .ses summary span {
           color: var(--ink2);
         }
+        .ses summary .showbtn {
+          color: var(--ink);
+          font-size: 15px;
+          font-weight: 600;
+          padding: 6px 14px;
+          border: 2px solid var(--rule);
+          border-radius: 6px;
+        }
+        .ses summary .showbtn span {
+          color: inherit;
+        }
+        .ses[open] .when-shut,
+        .ses:not([open]) .when-open {
+          display: none;
+        }
         .shots td,
         .shots th {
           padding: 8px 10px;
@@ -837,6 +852,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=0728dda4fc"></script>
+    <script type="module" src="js/app.js?v=3265e2eb9c"></script>
   </body>
 </html>
