@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js";
-import { esc, marker, niceTicks } from "./charts.js";
-import { fmt, signed, lr, fmtShort, fmtLong, plural } from "./format.js";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=344625d595";
+import { esc, marker, niceTicks } from "./charts.js?v=344625d595";
+import { fmt, signed, lr, fmtShort, fmtLong, plural } from "./format.js?v=344625d595";
 
 export function playerButtons(names, current) {
   return names
