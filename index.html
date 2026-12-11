@@ -170,10 +170,10 @@
       }
       h1 {
         font:
-          italic 700 clamp(48px, 7vw, 76px) / 1 "Bodoni Moda",
+          italic 700 clamp(38px, 4.5vw, 54px) / 1 "Bodoni Moda",
           Didot,
           serif;
-        margin: 0 0 28px;
+        margin: 0;
         letter-spacing: -0.5px;
       }
       .ctl {
@@ -215,8 +215,19 @@
         border-color: #e57200;
         color: #fff;
       }
+      header.band {
+        padding-block: 22px;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px 32px;
+      }
       #status {
-        margin: 18px 0 0;
+        flex-basis: 100%;
+        margin: 0;
         font-weight: 600;
       }
       .sr {
@@ -228,7 +239,7 @@
       }
     </style>
     <header class="band">
-      <div class="wrap">
+      <div class="wrap top">
         <h1>Bogey Data</h1>
         <div class="ctl">
           <div class="segs" id="players" role="group" aria-label="Player"></div>
@@ -273,7 +284,7 @@
         align-items: start;
       }
       #pattern {
-        height: clamp(520px, 78vh, 720px);
+        height: clamp(480px, calc(100vh - 170px), 720px);
         border-radius: 8px;
         overflow: hidden;
         background: var(--fair);
@@ -325,7 +336,7 @@
     </section>
 
     <main id="main" hidden>
-      <section class="band">
+      <section class="band" style="padding-top: 28px">
         <div class="wrap">
           <div class="hero">
             <figure class="fig" id="pattern" style="margin: 0"></figure>
