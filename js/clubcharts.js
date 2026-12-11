@@ -1,5 +1,5 @@
 // SVG builders for the one-club section: frequency histograms and ball-flight paths.
-import { esc, niceTicks } from "./charts.js?v=344625d595";
+import { esc, niceTicks } from "./charts.js?v=226dea9e2d";
 
 // bins: [{ lo, hi, n, pct }] from stats.histogram
 export function histogramSvg({ W, H, bins, unit }) {

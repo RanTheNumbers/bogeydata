@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=344625d595";
-import { esc, marker, niceTicks } from "./charts.js?v=344625d595";
-import { fmt, signed, lr, fmtShort, fmtLong, plural } from "./format.js?v=344625d595";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=226dea9e2d";
+import { esc, marker, niceTicks } from "./charts.js?v=226dea9e2d";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=226dea9e2d";
 
 export function playerButtons(names, current) {
   return names
@@ -30,15 +30,20 @@ export function rangeOptions(sessions, current) {
     .join("");
 }
 
-export function figures({ shots, sessions, clubs, latest }) {
-  return [
-    [shots, shots === 1 ? "shot" : "shots"],
-    [sessions, sessions === 1 ? "session" : "sessions"],
-    [clubs, clubs === 1 ? "club" : "clubs"],
-    [fmtShort(latest), "latest session"],
-  ]
-    .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`)
-    .join("");
+export function figures(sum) {
+  const tiles =
+    sum.carry != null
+      ? [
+          [`${fmt(sum.carry)} yds`, "average carry"],
+          [sum.spread == null ? "–" : `${fmt(sum.spread)} yds`, "left to right spread"],
+        ]
+      : [[sum.clubs, sum.clubs === 1 ? "club" : "clubs"]];
+  tiles.push(
+    [sum.clubSpeed == null ? "–" : `${fmt(sum.clubSpeed)} mph`, "average club speed"],
+    [sum.path == null ? "–" : `${signed(sum.path)}°`, "average path"],
+    [sum.shots, sum.shots === 1 ? "shot" : "shots"],
+  );
+  return tiles.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
 }
 
 export function familyIcon(family, size = 16) {

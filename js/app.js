@@ -5,16 +5,17 @@ import {
   histogram,
   patternEllipse,
   progressSeries,
+  patternSummary,
   PROGRESS_METRICS,
-} from "./stats.js?v=344625d595";
-import { clubFamily, clubName, isPutt } from "./clubs.js?v=344625d595";
-import { dispersionSvg, progressSvg } from "./charts.js?v=344625d595";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=344625d595";
-import { flightPath } from "./flight.js?v=344625d595";
-import { fmt, fmtShort, lr } from "./format.js?v=344625d595";
-import * as views from "./views.js?v=344625d595";
-import * as store from "./store.js?v=344625d595";
-import { initUpload } from "./upload.js?v=344625d595";
+} from "./stats.js?v=226dea9e2d";
+import { clubFamily, clubName, isPutt } from "./clubs.js?v=226dea9e2d";
+import { dispersionSvg, progressSvg } from "./charts.js?v=226dea9e2d";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=226dea9e2d";
+import { flightPath } from "./flight.js?v=226dea9e2d";
+import { fmt, fmtShort, lr } from "./format.js?v=226dea9e2d";
+import * as views from "./views.js?v=226dea9e2d";
+import * as store from "./store.js?v=226dea9e2d";
+import { initUpload } from "./upload.js?v=226dea9e2d";
 
 const state = {
   sessions: [], // saved, shared
@@ -98,12 +99,6 @@ function render() {
 
   const shots = shotsInRange();
   const rows = clubTable(shots);
-  $("figs").innerHTML = views.figures({
-    shots: shots.length,
-    sessions: sessionsInRange().length,
-    clubs: rows.length,
-    latest: list.at(-1).date,
-  });
   const clubs = rows.map((r) => r.club);
   for (const [key, id] of PICKERS) {
     if (state.pick[key] !== "all" && !clubs.includes(state.pick[key])) state.pick[key] = "all";
@@ -152,6 +147,7 @@ function picked(key) {
 
 function drawPattern() {
   const fig = $("pattern");
+  $("figs").innerHTML = views.figures(patternSummary(picked("pattern")));
   const clubs = [...groupByClub(picked("pattern"))].map(([club, shots]) => ({
     club,
     name: clubName(club),
