@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=7c1d0612fb";
+import { compareClubs } from "./clubs.js?v=374de647a8";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -17,17 +17,17 @@ const values = (shots, key) => shots.map((s) => s[key]).filter((v) => v != null)
 // for a normal 2D spread. Needs 3+ shots.
 export const PATTERN_K = 2;
 
-export function patternEllipse(shots, k = PATTERN_K) {
-  const pts = shots.filter((s) => s.offline != null && s.carry != null);
+export function patternEllipse(shots, key = "carry", k = PATTERN_K) {
+  const pts = shots.filter((s) => s.offline != null && s[key] != null);
   if (pts.length < 3) return null;
   const cx = mean(pts.map((p) => p.offline));
-  const cy = mean(pts.map((p) => p.carry));
+  const cy = mean(pts.map((p) => p[key]));
   let sxx = 0;
   let syy = 0;
   let sxy = 0;
   for (const p of pts) {
     const dx = p.offline - cx;
-    const dy = p.carry - cy;
+    const dy = p[key] - cy;
     sxx += dx * dx;
     syy += dy * dy;
     sxy += dx * dy;
@@ -85,6 +85,8 @@ const AVG_KEYS = [
 export function clubSummary(club, shots) {
   const row = { club, n: shots.length };
   for (const k of AVG_KEYS) row[k] = mean(values(shots, k));
+  // Offline averages the distance off the line either side, so left and right misses don't cancel.
+  row.offline = mean(values(shots, "offline").map(Math.abs));
   row.carryMin = Math.min(...values(shots, "carry"));
   row.carryMax = Math.max(...values(shots, "carry"));
   return row;

@@ -1,7 +1,7 @@
 // SVG markup builders. Each takes sizes and data and returns a string;
 // the app puts it in the page and reads data-tip for hover text.
-import { ellipsePoints } from "./stats.js?v=7c1d0612fb";
-import { FAMILIES } from "./clubs.js?v=7c1d0612fb";
+import { ellipsePoints } from "./stats.js?v=374de647a8";
+import { FAMILIES } from "./clubs.js?v=374de647a8";
 
 export function esc(v) {
   return String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -34,8 +34,9 @@ const shapeOf = (family) => FAMILIES.find((f) => f.id === family).shape;
 const leftRight = (v) =>
   Math.abs(v) < 0.5 ? "on line" : `${Math.abs(v).toFixed(0)} ${v < 0 ? "L" : "R"}`;
 
-// clubs: [{ club, name, family, shots: [{ offline, carry, date }], ellipse }]
-export function dispersionSvg({ W, H, clubs }) {
+// clubs: [{ club, name, family, shots: [{ offline, carry, total, date }], ellipse }]
+// key picks the distance up the page: "carry" or "total".
+export function dispersionSvg({ W, H, clubs, key = "carry" }) {
   const all = clubs.flatMap((c) => c.shots);
   if (!all.length) return "";
   const narrow = W < 420;
@@ -45,7 +46,7 @@ export function dispersionSvg({ W, H, clubs }) {
   // Width follows the shots, not the ovals, so one stretched oval can't squash the view.
   const maxAbs = Math.max(...all.map((s) => Math.abs(s.offline)));
   const X = Math.max(30, Math.ceil((maxAbs + 8) / 10) * 10);
-  const carries = all.map((s) => s.carry);
+  const carries = all.map((s) => s[key]);
   const yMin = Math.max(0, Math.floor((Math.min(...carries) - 20) / 10) * 10);
   const yMax = Math.ceil((Math.max(...carries) + 20) / 10) * 10;
   const sx = (x) => padL + ((x + X) / (2 * X)) * (W - padL - 6);
@@ -76,7 +77,7 @@ export function dispersionSvg({ W, H, clubs }) {
     `<line x1="${sx(0)}" x2="${sx(0)}" y1="${padT}" y2="${H - padB}" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 5"/>`,
   );
 
-  // Axes: carry yards up the left, yards offline along the bottom.
+  // Axes: carry or total yards up the left, yards offline along the bottom.
   for (const t of niceTicks(yMin, yMax, narrow ? 5 : 8)) {
     parts.push(
       `<line x1="${padL}" x2="${W - 6}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--line)" stroke-opacity=".35"/>`,
@@ -107,12 +108,12 @@ export function dispersionSvg({ W, H, clubs }) {
   }
   for (const c of clubs) {
     for (const s of c.shots) {
-      const tip = `${c.name}: ${s.carry.toFixed(0)} yds carry, ${leftRight(s.offline)}${s.date ? `, ${s.date}` : ""}`;
+      const tip = `${c.name}: ${s[key].toFixed(0)} yds ${key}, ${leftRight(s.offline)}${s.date ? `, ${s.date}` : ""}`;
       parts.push(
         marker(
           shapeOf(c.family),
           sx(s.offline),
-          sy(s.carry),
+          sy(s[key]),
           10,
           `class="dot" fill="var(--c-${c.family})" stroke="var(--fair)" stroke-width="1.5" data-tip="${esc(tip)}"`,
         ),
@@ -124,7 +125,7 @@ export function dispersionSvg({ W, H, clubs }) {
   const labels = clubs.map((c) => {
     const top = c.ellipse
       ? c.ellipse.cy + Math.max(...ellipsePoints(c.ellipse, 24).map((p) => p.y - c.ellipse.cy))
-      : Math.max(...c.shots.map((s) => s.carry));
+      : Math.max(...c.shots.map((s) => s[key]));
     const cx = c.ellipse
       ? c.ellipse.cx
       : c.shots.reduce((a, s) => a + s.offline, 0) / c.shots.length;
@@ -145,7 +146,7 @@ export function dispersionSvg({ W, H, clubs }) {
       `<text x="${l.x}" y="${l.y}" text-anchor="middle" class="clab">${esc(l.text)}</text>`,
     );
   }
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Shot pattern by club: carry distance against yards left or right of the target line">${parts.join("")}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Shot pattern by club: ${key} distance against yards left or right of the target line">${parts.join("")}</svg>`;
 }
 
 // series: [{ date: "YYYY-MM-DDTHH:MM", value, min, max, n }]

@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=7c1d0612fb";
-import { esc, marker, niceTicks } from "./charts.js?v=7c1d0612fb";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=7c1d0612fb";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=374de647a8";
+import { esc, marker, niceTicks } from "./charts.js?v=374de647a8";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=374de647a8";
 
 export function playerButtons(names, current) {
   return names
@@ -75,7 +75,7 @@ const COLS = [
   [["Path"], (r) => (r.path == null ? "–" : `${signed(r.path)}°`)],
   [["Spin"], (r) => (r.backSpin == null ? "–" : Math.round(r.backSpin).toLocaleString("en-US"))],
   [["Height", "ft"], (r) => (r.peak == null ? "–" : fmt(r.peak * 3))],
-  [["Offline", "yds"], (r) => lr(r.offline)],
+  [["Offline", "yds"], (r) => fmt(r.offline)],
 ];
 
 export function averagesTable(rows) {

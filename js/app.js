@@ -8,15 +8,15 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=7c1d0612fb";
-import { clubFamily, clubName, isPutt } from "./clubs.js?v=7c1d0612fb";
-import { dispersionSvg, progressSvg } from "./charts.js?v=7c1d0612fb";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=7c1d0612fb";
-import { flightPath } from "./flight.js?v=7c1d0612fb";
-import { fmt, fmtShort, lr } from "./format.js?v=7c1d0612fb";
-import * as views from "./views.js?v=7c1d0612fb";
-import * as store from "./store.js?v=7c1d0612fb";
-import { initUpload } from "./upload.js?v=7c1d0612fb";
+} from "./stats.js?v=374de647a8";
+import { clubFamily, clubName, isPutt } from "./clubs.js?v=374de647a8";
+import { dispersionSvg, progressSvg } from "./charts.js?v=374de647a8";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=374de647a8";
+import { flightPath } from "./flight.js?v=374de647a8";
+import { fmt, fmtShort, lr } from "./format.js?v=374de647a8";
+import * as views from "./views.js?v=374de647a8";
+import * as store from "./store.js?v=374de647a8";
+import { initUpload } from "./upload.js?v=374de647a8";
 
 const state = {
   sessions: [], // saved, shared
@@ -25,7 +25,8 @@ const state = {
   player: remembered("player"),
   range: "last",
   // Club picked in each section's dropdown, or "all".
-  dropMishits: false, // leave out each club's worst shots everywhere
+  dropMishits: false,
+  showTotal: false, // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
   metric: "carry",
   pending: [], // parsed files waiting for the upload dialog's Save
@@ -150,17 +151,18 @@ function picked(key) {
 
 function drawPattern() {
   const fig = $("pattern");
+  const key = state.showTotal ? "total" : "carry";
   $("figs").innerHTML = views.figures(patternSummary(picked("pattern")));
   const clubs = [...groupByClub(picked("pattern"))].map(([club, shots]) => ({
     club,
     name: clubName(club),
     family: clubFamily(club),
-    shots: shots.filter((s) => s.offline != null),
-    ellipse: patternEllipse(shots),
+    shots: shots.filter((s) => s.offline != null && s[key] != null),
+    ellipse: patternEllipse(shots, key),
   }));
   $("legend").innerHTML = clubs.length > 1 ? views.legend(clubs.map((c) => c.club)) : "";
   fig.innerHTML = clubs.length
-    ? dispersionSvg({ W: fig.clientWidth, H: fig.clientHeight, clubs })
+    ? dispersionSvg({ W: fig.clientWidth, H: fig.clientHeight, clubs, key })
     : "";
 }
 
@@ -217,6 +219,10 @@ function bind() {
     state.pick = { pattern: "all", dist: "all", flight: "all", progress: "all" };
     remember("player", state.player);
     render();
+  });
+  $("total").addEventListener("change", (e) => {
+    state.showTotal = e.target.checked;
+    drawPattern();
   });
   $("mishits").addEventListener("change", (e) => {
     state.dropMishits = e.target.checked;

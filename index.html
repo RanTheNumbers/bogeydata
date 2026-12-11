@@ -275,6 +275,17 @@
         width: 136px;
         padding-inline: 10px;
       }
+      .figwrap {
+        position: relative;
+        min-width: 0;
+      }
+      .mishit.totalbox {
+        cursor: pointer;
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        margin: 0;
+      }
       .mishit {
         display: inline-flex;
         align-items: center;
@@ -385,7 +396,12 @@
       <section class="band">
         <div class="wrap">
           <div class="hero">
-            <figure class="fig" id="pattern" style="margin: 0"></figure>
+            <div class="figwrap">
+              <figure class="fig" id="pattern" style="margin: 0"></figure>
+              <label class="mishit totalbox"
+                ><input type="checkbox" id="total" /> Total</label
+              >
+            </div>
             <div>
               <div class="clubhead patternhead">
                 <h2>Shot pattern</h2>
@@ -821,6 +837,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=7c1d0612fb"></script>
+    <script type="module" src="js/app.js?v=374de647a8"></script>
   </body>
 </html>
