@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=f81d545eeb";
-import { esc, marker, niceTicks } from "./charts.js?v=f81d545eeb";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=f81d545eeb";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=dffbf8ba7a";
+import { esc, marker, niceTicks } from "./charts.js?v=dffbf8ba7a";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=dffbf8ba7a";
 
 export function playerButtons(names, current) {
   return names
@@ -62,24 +62,27 @@ export function legend(clubs) {
 
 const COLS = [
   [
-    "Club",
+    ["Club"],
     (r) => `<span class="ch">${familyIcon(clubFamily(r.club))}${esc(clubName(r.club))}</span>`,
   ],
-  ["Shots", (r) => r.n],
-  ["Carry (yds)", (r) => fmt(r.carry)],
-  ["Total (yds)", (r) => fmt(r.total)],
-  ["Club speed (mph)", (r) => fmt(r.clubSpeed)],
-  ["Smash", (r) => fmt(r.smash, 2)],
-  ["Launch (°)", (r) => fmt(r.launch, 1)],
-  ["Attack (°)", (r) => signed(r.aoa)],
-  ["Path (°)", (r) => signed(r.path)],
-  ["Spin", (r) => (r.backSpin == null ? "–" : Math.round(r.backSpin).toLocaleString("en-US"))],
-  ["Height (ft)", (r) => (r.peak == null ? "–" : fmt(r.peak * 3))],
-  ["Offline (yds)", (r) => lr(r.offline)],
+  [["Shots"], (r) => r.n],
+  [["Carry", "yds"], (r) => fmt(r.carry)],
+  [["Total", "yds"], (r) => fmt(r.total)],
+  [["Club speed", "mph"], (r) => fmt(r.clubSpeed)],
+  [["Smash"], (r) => fmt(r.smash, 2)],
+  [["Launch", "°"], (r) => fmt(r.launch, 1)],
+  [["Attack", "°"], (r) => signed(r.aoa)],
+  [["Path", "°"], (r) => signed(r.path)],
+  [["Spin"], (r) => (r.backSpin == null ? "–" : Math.round(r.backSpin).toLocaleString("en-US"))],
+  [["Height", "ft"], (r) => (r.peak == null ? "–" : fmt(r.peak * 3))],
+  [["Offline", "yds"], (r) => lr(r.offline)],
 ];
 
 export function averagesTable(rows) {
-  const head = COLS.map(([h]) => `<th scope="col">${esc(h)}</th>`).join("");
+  const head = COLS.map(
+    ([[label, unit]]) =>
+      `<th scope="col">${esc(label)}${unit ? `<span class="unit">${esc(unit)}</span>` : ""}</th>`,
+  ).join("");
   const body = rows
     .map(
       (r) =>
