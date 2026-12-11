@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=589cc3a2c2";
+import { compareClubs } from "./clubs.js?v=40e797e412";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -166,4 +166,27 @@ export function patternSummary(shots) {
     clubSpeed: mean(values(shots, "clubSpeed")),
     path: mean(values(shots, "path")),
   };
+}
+
+// Mishits: for each club with at least MISHIT_MIN_SHOTS shots, the worst share of
+// shots by distance from that club's average landing spot (so a big miss left or
+// right counts as much as a chunk). Smaller clubs keep every shot.
+export const MISHIT_SHARE = 0.1;
+export const MISHIT_MIN_SHOTS = 5;
+
+export function withoutMishits(shots) {
+  const drop = new Set();
+  for (const list of groupByClub(shots).values()) {
+    const pts = list.filter((s) => s.carry != null && s.offline != null);
+    if (pts.length < MISHIT_MIN_SHOTS) continue;
+    const cx = mean(pts.map((s) => s.offline));
+    const cy = mean(pts.map((s) => s.carry));
+    const k = Math.max(1, Math.round(pts.length * MISHIT_SHARE));
+    pts
+      .map((s) => [s, Math.hypot(s.offline - cx, s.carry - cy)])
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, k)
+      .forEach(([s]) => drop.add(s));
+  }
+  return shots.filter((s) => !drop.has(s));
 }

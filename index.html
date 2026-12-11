@@ -263,6 +263,23 @@
         line-height: 1.1;
         font-weight: 700;
       }
+      .mishit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 48px;
+        font-size: 17px;
+        color: var(--ink2);
+        cursor: help;
+      }
+      .mishit input {
+        width: 22px;
+        height: 22px;
+        min-height: 0;
+        margin: 0;
+        accent-color: var(--orange);
+        cursor: pointer;
+      }
       .figs span {
         color: var(--ink2);
         font-size: 17px;
@@ -342,6 +359,16 @@
                   ><span class="sr">Club on the fairway</span
                   ><select id="pclub" class="clubsel"></select
                 ></label>
+                <label
+                  class="mishit dot"
+                  data-tip="Mishits are the worst 10% of each club's shots: the ones that land farthest from that club's average spot. Clubs with fewer than 5 shots keep every shot."
+                  ><input type="checkbox" id="mishits" aria-describedby="mishit-def" /> Leave out
+                  mishits<span class="sr" id="mishit-def"
+                    >Mishits are the worst 10% of each club's shots: the ones that land farthest
+                    from that club's average spot. Clubs with fewer than 5 shots keep every
+                    shot.</span
+                  ></label
+                >
               </div>
               <div class="legend" id="legend"></div>
               <div class="figs" id="figs"></div>
@@ -746,6 +773,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=589cc3a2c2"></script>
+    <script type="module" src="js/app.js?v=40e797e412"></script>
   </body>
 </html>

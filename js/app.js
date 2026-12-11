@@ -6,16 +6,17 @@ import {
   patternEllipse,
   progressSeries,
   patternSummary,
+  withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=589cc3a2c2";
-import { clubFamily, clubName, isPutt } from "./clubs.js?v=589cc3a2c2";
-import { dispersionSvg, progressSvg } from "./charts.js?v=589cc3a2c2";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=589cc3a2c2";
-import { flightPath } from "./flight.js?v=589cc3a2c2";
-import { fmt, fmtShort, lr } from "./format.js?v=589cc3a2c2";
-import * as views from "./views.js?v=589cc3a2c2";
-import * as store from "./store.js?v=589cc3a2c2";
-import { initUpload } from "./upload.js?v=589cc3a2c2";
+} from "./stats.js?v=40e797e412";
+import { clubFamily, clubName, isPutt } from "./clubs.js?v=40e797e412";
+import { dispersionSvg, progressSvg } from "./charts.js?v=40e797e412";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=40e797e412";
+import { flightPath } from "./flight.js?v=40e797e412";
+import { fmt, fmtShort, lr } from "./format.js?v=40e797e412";
+import * as views from "./views.js?v=40e797e412";
+import * as store from "./store.js?v=40e797e412";
+import { initUpload } from "./upload.js?v=40e797e412";
 
 const state = {
   sessions: [], // saved, shared
@@ -24,6 +25,7 @@ const state = {
   player: remembered("player"),
   range: "last",
   // Club picked in each section's dropdown, or "all".
+  dropMishits: false, // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
   metric: "carry",
   pending: [], // parsed files waiting for the upload dialog's Save
@@ -80,7 +82,8 @@ function sessionsInRange() {
   return list;
 }
 
-const shotsInRange = () => sessionsInRange().flatMap(counted);
+const tidy = (shots) => (state.dropMishits ? withoutMishits(shots) : shots);
+const shotsInRange = () => tidy(sessionsInRange().flatMap(counted));
 
 // ---------- rendering ----------
 function render() {
@@ -183,7 +186,7 @@ function drawDistribution() {
 
 function drawProgress() {
   const metric = PROGRESS_METRICS.find((m) => m.id === state.metric);
-  const sessions = playerSessions().map((s) => ({ ...s, shots: counted(s) }));
+  const sessions = playerSessions().map((s) => ({ ...s, shots: tidy(counted(s)) }));
   const series = progressSeries(sessions, state.pick.progress, metric.id);
   $("progress").innerHTML = series.length
     ? progressSvg({ ...size($("progress")), series, digits: metric.digits, fmtDate: fmtShort })
@@ -213,6 +216,10 @@ function bind() {
     state.range = "last";
     state.pick = { pattern: "all", dist: "all", flight: "all", progress: "all" };
     remember("player", state.player);
+    render();
+  });
+  $("mishits").addEventListener("change", (e) => {
+    state.dropMishits = e.target.checked;
     render();
   });
   $("range").addEventListener("change", (e) => {
