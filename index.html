@@ -395,12 +395,17 @@
                 ></label>
                 <label
                   class="mishit dot"
-                  data-tip="Mishits are the worst 10% of each club's shots: the ones that land farthest from that club's average spot. Clubs with fewer than 5 shots keep every shot."
-                  ><input type="checkbox" id="mishits" aria-describedby="mishit-def" /> Exclude
-                  mishits<span class="sr" id="mishit-def"
-                    >Mishits are the worst 10% of each club's shots: the ones that land farthest
-                    from that club's average spot. Clubs with fewer than 5 shots keep every
-                    shot.</span
+                  data-tip="Mishits are shots that finish much farther short or wide of a straight shot at that club's average distance than the club's other shots do. A session can have none. Clubs with fewer than 5 shots keep every shot."
+                  ><input
+                    type="checkbox"
+                    id="mishits"
+                    aria-describedby="mishit-def"
+                  />
+                  Exclude mishits<span class="sr" id="mishit-def"
+                    >Mishits are shots that finish much farther short or wide of
+                    a straight shot at that club's average distance than the
+                    club's other shots do. A session can have none. Clubs with
+                    fewer than 5 shots keep every shot.</span
                   ></label
                 >
               </div>
@@ -807,6 +812,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=40e797e412"></script>
+    <script type="module" src="js/app.js?v=f81d545eeb"></script>
   </body>
 </html>

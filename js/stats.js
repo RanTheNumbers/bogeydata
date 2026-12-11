@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=40e797e412";
+import { compareClubs } from "./clubs.js?v=f81d545eeb";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -168,25 +168,32 @@ export function patternSummary(shots) {
   };
 }
 
-// Mishits: for each club with at least MISHIT_MIN_SHOTS shots, the worst share of
-// shots by distance from that club's average landing spot (so a big miss left or
-// right counts as much as a chunk). Smaller clubs keep every shot.
-export const MISHIT_SHARE = 0.1;
+// Mishits: shots that miss by far more than the club usually does. A shot's miss
+// is how far it finishes from a straight shot at the club's average carry (short
+// and wide count; longer than average does not). A miss is a mishit when it sits
+// beyond the usual outlier fence, the upper quartile plus 1.5 times the spread of
+// the middle half, so a clean session can have none. Clubs with fewer than
+// MISHIT_MIN_SHOTS shots keep every shot.
 export const MISHIT_MIN_SHOTS = 5;
+
+function quantile(sorted, q) {
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  return sorted[lo] + (sorted[Math.ceil(pos)] - sorted[lo]) * (pos - lo);
+}
 
 export function withoutMishits(shots) {
   const drop = new Set();
   for (const list of groupByClub(shots).values()) {
     const pts = list.filter((s) => s.carry != null && s.offline != null);
     if (pts.length < MISHIT_MIN_SHOTS) continue;
-    const cx = mean(pts.map((s) => s.offline));
-    const cy = mean(pts.map((s) => s.carry));
-    const k = Math.max(1, Math.round(pts.length * MISHIT_SHARE));
-    pts
-      .map((s) => [s, Math.hypot(s.offline - cx, s.carry - cy)])
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, k)
-      .forEach(([s]) => drop.add(s));
+    const target = mean(pts.map((s) => s.carry));
+    const miss = (s) => Math.hypot(s.offline, Math.max(0, target - s.carry));
+    const sorted = pts.map(miss).sort((a, b) => a - b);
+    const q1 = quantile(sorted, 0.25);
+    const q3 = quantile(sorted, 0.75);
+    const fence = q3 + 1.5 * (q3 - q1);
+    for (const s of pts) if (miss(s) > fence) drop.add(s);
   }
   return shots.filter((s) => !drop.has(s));
 }

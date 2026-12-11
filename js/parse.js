@@ -1,5 +1,5 @@
 // Turns a GSPro practice-range CSV export into plain shot records.
-import { isPutt } from "./clubs.js?v=40e797e412";
+import { isPutt } from "./clubs.js?v=f81d545eeb";
 
 // Our field name -> GSPro column header.
 const FIELDS = {
