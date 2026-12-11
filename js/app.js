@@ -8,15 +8,15 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=275351af8a";
-import { clubFamily, clubName, isPutt } from "./clubs.js?v=275351af8a";
-import { dispersionSvg, progressSvg } from "./charts.js?v=275351af8a";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=275351af8a";
-import { flightPath } from "./flight.js?v=275351af8a";
-import { fmt, fmtShort, lr } from "./format.js?v=275351af8a";
-import * as views from "./views.js?v=275351af8a";
-import * as store from "./store.js?v=275351af8a";
-import { initUpload } from "./upload.js?v=275351af8a";
+} from "./stats.js?v=7c1d0612fb";
+import { clubFamily, clubName, isPutt } from "./clubs.js?v=7c1d0612fb";
+import { dispersionSvg, progressSvg } from "./charts.js?v=7c1d0612fb";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=7c1d0612fb";
+import { flightPath } from "./flight.js?v=7c1d0612fb";
+import { fmt, fmtShort, lr } from "./format.js?v=7c1d0612fb";
+import * as views from "./views.js?v=7c1d0612fb";
+import * as store from "./store.js?v=7c1d0612fb";
+import { initUpload } from "./upload.js?v=7c1d0612fb";
 
 const state = {
   sessions: [], // saved, shared

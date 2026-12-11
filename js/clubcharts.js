@@ -1,5 +1,5 @@
 // SVG builders for the one-club section: frequency histograms and ball-flight paths.
-import { esc, niceTicks } from "./charts.js?v=275351af8a";
+import { esc, niceTicks } from "./charts.js?v=7c1d0612fb";
 
 // bins: [{ lo, hi, n, pct }] from stats.histogram
 export function histogramSvg({ W, H, bins, unit }) {
@@ -62,7 +62,8 @@ export function trajectorySvg({ W, H, paths, view }) {
   const sy = (v) => padT + (1 - (v - yLo) / (yHi - yLo)) * (H - padT - padB);
   const parts = [];
   for (const t of niceTicks(yLo, yHi, 4)) {
-    const label = side ? `${t} ft` : t === 0 ? "0" : `${Math.abs(t)} ${t < 0 ? "L" : "R"}`;
+    // From above, the golfer faces right across the page, so his left is up.
+    const label = side ? `${t} ft` : t === 0 ? "0" : `${Math.abs(t)} ${t > 0 ? "L" : "R"}`;
     parts.push(
       `<line x1="${padL}" x2="${W - padR}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--grid)"/>`,
       `<text x="${padL - 10}" y="${sy(t) + 6}" text-anchor="end" class="tick">${label}</text>`,
@@ -81,7 +82,7 @@ export function trajectorySvg({ W, H, paths, view }) {
     );
   }
   for (const p of paths) {
-    const pts = side ? p.side.map((q) => [q.x, q.y]) : p.top.map((q) => [q.x, q.z]);
+    const pts = side ? p.side.map((q) => [q.x, q.y]) : p.top.map((q) => [q.x, -q.z]);
     const d = pts
       .map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`)
       .join("");
