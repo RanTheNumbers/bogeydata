@@ -1,4 +1,5 @@
 // Turns a GSPro practice-range CSV export into plain shot records.
+import { isPutt } from "./clubs.js";
 
 // Our field name -> GSPro column header.
 const FIELDS = {
@@ -77,7 +78,7 @@ export function parseGsproCsv(text) {
       const raw = col[key] === -1 ? null : cells[col[key]];
       shot[key] = key === "club" ? (raw || "").toUpperCase() : toNumber(raw);
     }
-    if (!shot.club || shot.carry == null) continue;
+    if (!shot.club || shot.carry == null || isPutt(shot)) continue;
     // GSPro sometimes writes the same shot twice in a row (roll can differ slightly).
     const sig = [shot.club, shot.carry, shot.ballSpeed, shot.backSpin, shot.clubSpeed].join("|");
     if (sig === previous) {

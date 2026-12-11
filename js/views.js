@@ -1,6 +1,6 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES } from "./clubs.js";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js";
 import { esc, marker, niceTicks } from "./charts.js";
 import { fmt, signed, lr, fmtShort, fmtLong, plural } from "./format.js";
 
@@ -122,10 +122,15 @@ export function sessionList(sessions, localIds) {
   return sessions
     .map((s) => {
       const out = new Set(s.excluded || []);
-      const clubs = [...new Set(s.shots.map((x) => x.club))].sort(compareClubs).map(clubName);
+      const clubs = [...new Set(s.shots.filter((x) => !isPutt(x)).map((x) => x.club))]
+        .sort(compareClubs)
+        .map(clubName);
+      const count = s.shots.filter((x, i) => !out.has(i) && !isPutt(x)).length;
       const rows = s.shots
-        .map(
-          (x, i) => `<tr class="${out.has(i) ? "out" : ""}">
+        .map((x, i) =>
+          isPutt(x)
+            ? ""
+            : `<tr class="${out.has(i) ? "out" : ""}">
           <td><input type="checkbox" aria-label="Count shot ${i + 1}" data-ses="${esc(s.id)}" data-i="${i}"${out.has(i) ? "" : " checked"}></td>
           <td>${esc(clubName(x.club))}</td><td>${fmt(x.carry)}</td><td>${fmt(x.total)}</td><td>${fmt(x.clubSpeed)}</td>
           <td>${fmt(x.smash, 2)}</td><td>${fmt(x.launch, 1)}</td><td>${signed(x.aoa)}</td><td>${signed(x.path)}</td>
@@ -134,7 +139,7 @@ export function sessionList(sessions, localIds) {
         .join("");
       const unsaved = localIds.has(s.id) ? " · not saved" : "";
       return `<details class="ses"><summary><b>${esc(fmtLong(s.date))}</b>
-        <span>${plural(s.shots.length - out.size, "shot")} · ${esc(clubs.join(", "))}${unsaved}</span></summary>
+        <span>${plural(count, "shot")} · ${esc(clubs.join(", "))}${unsaved}</span></summary>
         <div class="scroll"><table class="shots"><thead><tr><th scope="col">Count</th><th scope="col">Club</th>
         <th scope="col">Carry</th><th scope="col">Total</th><th scope="col">Club speed</th><th scope="col">Smash</th>
         <th scope="col">Launch</th><th scope="col">Attack</th><th scope="col">Path</th><th scope="col">Spin</th>

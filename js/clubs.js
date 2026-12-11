@@ -67,3 +67,7 @@ export function clubName(code) {
   const kind = { W: "Wood", H: "Hybrid", I: "Iron" }[code[0]];
   return kind && /^\d+$/.test(code.slice(1)) ? `${code.slice(1)} ${kind}` : code;
 }
+
+// Putting is tracked by the launch monitor but its carry numbers are meaningless
+// (GSPro reports over 1,000 yds), so putts never count anywhere.
+export const isPutt = (shot) => shot.club === "PT";

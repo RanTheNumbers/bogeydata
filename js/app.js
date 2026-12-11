@@ -7,7 +7,7 @@ import {
   progressSeries,
   PROGRESS_METRICS,
 } from "./stats.js";
-import { clubFamily, clubName } from "./clubs.js";
+import { clubFamily, clubName, isPutt } from "./clubs.js";
 import { dispersionSvg, progressSvg } from "./charts.js";
 import { histogramSvg, trajectorySvg } from "./clubcharts.js";
 import { flightPath } from "./flight.js";
@@ -67,7 +67,7 @@ function playerSessions() {
 function counted(session) {
   const out = new Set(session.excluded || []);
   return session.shots
-    .filter((_, i) => !out.has(i))
+    .filter((s, i) => !out.has(i) && !isPutt(s))
     .map((s) => ({ ...s, date: fmtShort(session.date) }));
 }
 
