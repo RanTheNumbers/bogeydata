@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=dffbf8ba7a";
-import { esc, marker, niceTicks } from "./charts.js?v=dffbf8ba7a";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=dffbf8ba7a";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=48ff7219b6";
+import { esc, marker, niceTicks } from "./charts.js?v=48ff7219b6";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=48ff7219b6";
 
 export function playerButtons(names, current) {
   return names
@@ -70,9 +70,9 @@ const COLS = [
   [["Total", "yds"], (r) => fmt(r.total)],
   [["Club speed", "mph"], (r) => fmt(r.clubSpeed)],
   [["Smash"], (r) => fmt(r.smash, 2)],
-  [["Launch", "°"], (r) => fmt(r.launch, 1)],
-  [["Attack", "°"], (r) => signed(r.aoa)],
-  [["Path", "°"], (r) => signed(r.path)],
+  [["Launch"], (r) => (r.launch == null ? "–" : `${fmt(r.launch, 1)}°`)],
+  [["Attack"], (r) => (r.aoa == null ? "–" : `${signed(r.aoa)}°`)],
+  [["Path"], (r) => (r.path == null ? "–" : `${signed(r.path)}°`)],
   [["Spin"], (r) => (r.backSpin == null ? "–" : Math.round(r.backSpin).toLocaleString("en-US"))],
   [["Height", "ft"], (r) => (r.peak == null ? "–" : fmt(r.peak * 3))],
   [["Offline", "yds"], (r) => lr(r.offline)],
