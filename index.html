@@ -263,22 +263,55 @@
         line-height: 1.1;
         font-weight: 700;
       }
+      .clubhead.patternhead {
+        flex-wrap: nowrap;
+        gap: 12px;
+      }
+      .patternhead h2 {
+        white-space: nowrap;
+      }
+      .patternhead .clubsel {
+        min-width: 0;
+        width: 136px;
+        padding-inline: 10px;
+      }
       .mishit {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         min-height: 48px;
-        font-size: 17px;
-        color: var(--ink2);
+        font-size: 15px;
+        white-space: nowrap;
+        color: var(--ink);
         cursor: help;
       }
       .mishit input {
+        appearance: none;
+        flex: none;
         width: 22px;
         height: 22px;
         min-height: 0;
         margin: 0;
-        accent-color: var(--orange);
+        padding: 0;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        background: var(--bg);
+        display: grid;
+        place-content: center;
         cursor: pointer;
+      }
+      .mishit input:checked::after {
+        content: "";
+        width: 6px;
+        height: 11px;
+        border: solid var(--ink);
+        border-width: 0 3px 3px 0;
+        transform: translateY(-1px) rotate(45deg);
+      }
+      @media (max-width: 1320px) {
+        .clubhead.patternhead {
+          flex-wrap: wrap;
+        }
       }
       .figs span {
         color: var(--ink2);
@@ -353,7 +386,7 @@
           <div class="hero">
             <figure class="fig" id="pattern" style="margin: 0"></figure>
             <div>
-              <div class="clubhead">
+              <div class="clubhead patternhead">
                 <h2>Shot pattern</h2>
                 <label
                   ><span class="sr">Club on the fairway</span
@@ -362,7 +395,7 @@
                 <label
                   class="mishit dot"
                   data-tip="Mishits are the worst 10% of each club's shots: the ones that land farthest from that club's average spot. Clubs with fewer than 5 shots keep every shot."
-                  ><input type="checkbox" id="mishits" aria-describedby="mishit-def" /> Leave out
+                  ><input type="checkbox" id="mishits" aria-describedby="mishit-def" /> Exclude
                   mishits<span class="sr" id="mishit-def"
                     >Mishits are the worst 10% of each club's shots: the ones that land farthest
                     from that club's average spot. Clubs with fewer than 5 shots keep every
