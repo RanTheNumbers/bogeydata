@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=48ff7219b6";
-import { esc, marker, niceTicks } from "./charts.js?v=48ff7219b6";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=48ff7219b6";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=275351af8a";
+import { esc, marker, niceTicks } from "./charts.js?v=275351af8a";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=275351af8a";
 
 export function playerButtons(names, current) {
   return names
@@ -39,7 +39,7 @@ export function figures(sum) {
     [show(sum.total, yds), "average total"],
     [show(sum.path, deg), "average path"],
     [show(sum.aoa, deg), "average attack angle"],
-    [show(sum.clubSpeed, (v) => `${fmt(v)} mph`), "average club speed"],
+    [show(sum.clubSpeed, (v) => `${fmt(v)} mph`), "average clubhead speed"],
     [show(sum.spread, yds), "left to right spread"],
     [show(sum.smash, (v) => fmt(v, 2)), "average smash factor"],
     [sum.shots, sum.shots === 1 ? "shot" : "shots"],
@@ -68,7 +68,7 @@ const COLS = [
   [["Shots"], (r) => r.n],
   [["Carry", "yds"], (r) => fmt(r.carry)],
   [["Total", "yds"], (r) => fmt(r.total)],
-  [["Club speed", "mph"], (r) => fmt(r.clubSpeed)],
+  [["Clubhead", "mph"], (r) => fmt(r.clubSpeed)],
   [["Smash"], (r) => fmt(r.smash, 2)],
   [["Launch"], (r) => (r.launch == null ? "–" : `${fmt(r.launch, 1)}°`)],
   [["Attack"], (r) => (r.aoa == null ? "–" : `${signed(r.aoa)}°`)],
@@ -151,7 +151,7 @@ export function sessionList(sessions, localIds) {
       return `<details class="ses"><summary><b>${esc(fmtLong(s.date))}</b>
         <span>${plural(count, "shot")} · ${esc(clubs.join(", "))}${unsaved}</span></summary>
         <div class="scroll"><table class="shots"><thead><tr><th scope="col">Count</th><th scope="col">Club</th>
-        <th scope="col">Carry</th><th scope="col">Total</th><th scope="col">Club speed</th><th scope="col">Smash</th>
+        <th scope="col">Carry</th><th scope="col">Total</th><th scope="col">Clubhead</th><th scope="col">Smash</th>
         <th scope="col">Launch</th><th scope="col">Attack</th><th scope="col">Path</th><th scope="col">Spin</th>
         <th scope="col">Height</th><th scope="col">Offline</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p class="sesfoot"><button type="button" class="btn quiet" data-del="${esc(s.id)}">Delete session</button></p></details>`;

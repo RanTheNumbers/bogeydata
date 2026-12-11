@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=48ff7219b6";
+import { compareClubs } from "./clubs.js?v=275351af8a";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -99,7 +99,7 @@ export const PROGRESS_METRICS = [
   { id: "carry", label: "Carry (yds)", digits: 0, fn: (s) => mean(values(s, "carry")) },
   {
     id: "clubSpeed",
-    label: "Club speed (mph)",
+    label: "Clubhead speed (mph)",
     digits: 1,
     fn: (s) => mean(values(s, "clubSpeed")),
   },
