@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=374de647a8";
-import { esc, marker, niceTicks } from "./charts.js?v=374de647a8";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=374de647a8";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=0728dda4fc";
+import { esc, marker, niceTicks } from "./charts.js?v=0728dda4fc";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=0728dda4fc";
 
 export function playerButtons(names, current) {
   return names
@@ -40,11 +40,19 @@ export function figures(sum) {
     [show(sum.path, deg), "average path"],
     [show(sum.aoa, deg), "average attack angle"],
     [show(sum.clubSpeed, (v) => `${fmt(v)} mph`), "average clubhead speed"],
-    [show(sum.spread, yds), "left to right spread"],
+    [
+      show(sum.spread, yds),
+      "left to right spread",
+      "Yards between the farthest left and farthest right shots",
+    ],
     [show(sum.smash, (v) => fmt(v, 2)), "average smash factor"],
     [sum.shots, sum.shots === 1 ? "shot" : "shots"],
   ]
-    .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`)
+    .map(([v, l, tip]) =>
+      tip
+        ? `<div class="dot" data-tip="${esc(tip)}"><b>${esc(v)}</b><span>${esc(l)}</span><span class="sr">${esc(tip)}</span></div>`
+        : `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`,
+    )
     .join("");
 }
 
@@ -75,13 +83,13 @@ const COLS = [
   [["Path"], (r) => (r.path == null ? "–" : `${signed(r.path)}°`)],
   [["Spin"], (r) => (r.backSpin == null ? "–" : Math.round(r.backSpin).toLocaleString("en-US"))],
   [["Height", "ft"], (r) => (r.peak == null ? "–" : fmt(r.peak * 3))],
-  [["Offline", "yds"], (r) => fmt(r.offline)],
+  [["Offline", "yds"], (r) => fmt(r.offline), "Average yards off the line, left or right"],
 ];
 
 export function averagesTable(rows) {
   const head = COLS.map(
-    ([[label, unit]]) =>
-      `<th scope="col">${esc(label)}${unit ? `<span class="unit">${esc(unit)}</span>` : ""}</th>`,
+    ([[label, unit], , tip]) =>
+      `<th scope="col"${tip ? ` class="dot" data-tip="${esc(tip)}"` : ""}>${esc(label)}${unit ? `<span class="unit">${esc(unit)}</span>` : ""}${tip ? `<span class="sr">${esc(tip)}</span>` : ""}</th>`,
   ).join("");
   const body = rows
     .map(
