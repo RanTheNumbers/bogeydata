@@ -1,6 +1,6 @@
 // Shared session storage in a Supabase table, through its REST API.
 // Table "sessions": id, player, date, file, uploaded, shots (jsonb), excluded (jsonb).
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20f8a322cd";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=7d386e67d4";
 
 let report = () => {};
 

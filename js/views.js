@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=20f8a322cd";
-import { esc, marker, niceTicks } from "./charts.js?v=20f8a322cd";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=20f8a322cd";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=7d386e67d4";
+import { esc, marker, niceTicks } from "./charts.js?v=7d386e67d4";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=7d386e67d4";
 
 export function playerButtons(names, current) {
   return names
@@ -31,14 +31,18 @@ export function rangeOptions(sessions, current) {
 }
 
 export function figures(sum) {
-  const yds = (v) => (v == null ? "–" : `${fmt(v)} yds`);
+  const show = (v, f) => (v == null ? "–" : f(v));
+  const yds = (v) => `${fmt(v)} yds`;
+  const deg = (v) => `${signed(v)}°`;
   return [
-    [sum.clubSpeed == null ? "–" : `${fmt(sum.clubSpeed)} mph`, "average club speed"],
-    [sum.path == null ? "–" : `${signed(sum.path)}°`, "average path"],
+    [show(sum.carry, yds), "average carry"],
+    [show(sum.total, yds), "average total"],
+    [show(sum.path, deg), "average path"],
+    [show(sum.aoa, deg), "average attack angle"],
+    [show(sum.clubSpeed, (v) => `${fmt(v)} mph`), "average club speed"],
+    [show(sum.spread, yds), "left to right spread"],
+    [show(sum.smash, (v) => fmt(v, 2)), "average smash factor"],
     [sum.shots, sum.shots === 1 ? "shot" : "shots"],
-    [sum.clubs, sum.clubs === 1 ? "club" : "clubs"],
-    [yds(sum.spread), "left to right spread"],
-    [yds(sum.carry), "average carry"],
   ]
     .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`)
     .join("");

@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=20f8a322cd";
+import { compareClubs } from "./clubs.js?v=7d386e67d4";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -151,8 +151,8 @@ export function histogram(xs, minStep) {
   return bins.map((b) => ({ ...b, pct: b.n / xs.length }));
 }
 
-// Headline numbers for the shots on the fairway chart. An average carry across
-// mixed clubs means nothing, so it is left null when several clubs are shown.
+// Headline numbers for the shots on the fairway chart. Average carry and total
+// across mixed clubs mean nothing, so they are left null when several clubs show.
 export function patternSummary(shots) {
   const clubs = new Set(shots.map((s) => s.club)).size;
   const offline = values(shots, "offline");
@@ -161,6 +161,9 @@ export function patternSummary(shots) {
     shots: shots.length,
     clubs,
     carry: one ? mean(values(shots, "carry")) : null,
+    total: one ? mean(values(shots, "total")) : null,
+    aoa: mean(values(shots, "aoa")),
+    smash: mean(values(shots, "smash")),
     spread: offline.length > 1 ? Math.max(...offline) - Math.min(...offline) : null,
     clubSpeed: mean(values(shots, "clubSpeed")),
     path: mean(values(shots, "path")),
