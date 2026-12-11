@@ -1,8 +1,9 @@
 // Adding a session: pick the player first, then the file, then confirm the date and save.
-import { parseGsproCsv, dateFromFilename } from "./parse.js?v=33b152cb79";
-import { esc } from "./charts.js?v=33b152cb79";
-import { plural, slug } from "./format.js?v=33b152cb79";
-import * as store from "./store.js?v=33b152cb79";
+import { parseGsproCsv, dateFromFilename } from "./parse.js?v=7b9404ae4b";
+import { esc } from "./charts.js?v=7b9404ae4b";
+import { plural, slug } from "./format.js?v=7b9404ae4b";
+import { notifySession } from "./notify.js?v=7b9404ae4b";
+import * as store from "./store.js?v=7b9404ae4b";
 
 const $ = (id) => document.getElementById(id);
 let ctx; // { state, players, allSessions, render, remember }
@@ -77,7 +78,8 @@ function renderUpload() {
       if (p.error) return `<li><b>${esc(p.name)}</b><span class="err">${esc(p.error)}</span></li>`;
       const clubs = new Set(p.shots.map((s) => s.club)).size;
       return `<li><b>${esc(p.name)}</b><span>${plural(p.shots.length, "shot")}, ${plural(clubs, "club")}</span>
-        <label>Date and time<input type="datetime-local" data-k="date" data-i="${i}" value="${esc(p.date)}" required></label></li>`;
+        <label>Date and time<input type="datetime-local" data-k="date" data-i="${i}" value="${esc(p.date)}" required></label>
+        <label>Optional: Primary swing thought(s):<textarea data-k="thought" data-i="${i}" rows="2">${esc(p.thought || "")}</textarea></label></li>`;
     })
     .join("");
   $("upsave").disabled = !ctx.state.pending.some((p) => !p.error);
@@ -106,10 +108,12 @@ async function saveUploads() {
       uploaded: Date.now(),
       shots: p.shots,
       excluded: p.excluded,
+      thought: p.thought?.trim() || null,
     };
     if (store.canSave()) {
       try {
         await store.saveSession(id, session);
+        notifySession(session);
       } catch {
         $("upmsg").textContent =
           `Couldn't save ${p.name}. You may only have view access to this page.`;

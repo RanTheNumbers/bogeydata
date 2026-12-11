@@ -690,6 +690,10 @@
         .ses summary span {
           color: var(--ink2);
         }
+        .ses summary .thought {
+          flex-basis: 100%;
+          font-style: italic;
+        }
         .ses summary .showbtn {
           color: var(--ink);
           font-size: 15px;
@@ -787,6 +791,15 @@
         display: grid;
         gap: 4px;
       }
+      #uplist textarea {
+        font: inherit;
+        padding: 10px 12px;
+        border: 2px solid var(--rule);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--ink);
+        resize: vertical;
+      }
       .err {
         color: light-dark(#b0102f, #ff8fa3) !important;
       }
@@ -852,6 +865,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=33b152cb79"></script>
+    <script type="module" src="js/app.js?v=7b9404ae4b"></script>
   </body>
 </html>

@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=33b152cb79";
-import { esc, marker, niceTicks } from "./charts.js?v=33b152cb79";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=33b152cb79";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=7b9404ae4b";
+import { esc, marker, niceTicks } from "./charts.js?v=7b9404ae4b";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=7b9404ae4b";
 
 export function playerButtons(names, current) {
   return names
@@ -158,6 +158,7 @@ export function sessionList(sessions, localIds) {
       const unsaved = localIds.has(s.id) ? " · not saved" : "";
       return `<details class="ses"><summary><b>${esc(fmtLong(s.date))}</b>
         <span>${plural(count, "shot")} · ${esc(clubs.join(", "))}${unsaved}</span>
+        ${s.thought ? `<span class="thought">“${esc(s.thought)}”</span>` : ""}
         <span class="showbtn"><span class="when-shut">Show shots</span><span class="when-open">Hide shots</span></span></summary>
         <div class="scroll"><table class="shots"><thead><tr><th scope="col">Count</th><th scope="col">Club</th>
         <th scope="col">Carry</th><th scope="col">Total</th><th scope="col">Clubhead</th><th scope="col">Smash</th>
