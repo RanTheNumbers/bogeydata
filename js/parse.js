@@ -1,5 +1,5 @@
 // Turns a GSPro practice-range CSV export into plain shot records.
-import { isPutt } from "./clubs.js?v=3265e2eb9c";
+import { isPutt } from "./clubs.js?v=91b9a719b0";
 
 // Our field name -> GSPro column header.
 const FIELDS = {
@@ -89,7 +89,7 @@ export function parseGsproCsv(text) {
     if (!shot.smash && shot.ballSpeed && shot.clubSpeed) {
       shot.smash = Math.round((shot.ballSpeed / shot.clubSpeed) * 1000) / 1000;
     }
-    shots.push(shot);
+    shots.push(withoutMissedClubRead(shot));
   }
   if (shots.length === 0) throw new Error("No shots found in the file.");
   return { shots, duplicatesRemoved };
@@ -112,4 +112,15 @@ export function faceMeasured(shots) {
 // misread by the launch monitor (a few hundred rpm), so GSPro's flight is wrong.
 export function likelyMisread(shot) {
   return shot.total != null && shot.carry > 0 && shot.total > 1.6 * shot.carry;
+}
+
+// When the monitor misses the club, GSPro writes 0 for clubhead speed and the
+// numbers built on it. Blank them so they stay out of averages; ball data stays.
+const CLUB_READ_KEYS = ["clubSpeed", "smash", "aoa", "path"];
+
+export function withoutMissedClubRead(shot) {
+  if (shot.clubSpeed) return shot;
+  const out = { ...shot };
+  for (const k of CLUB_READ_KEYS) out[k] = null;
+  return out;
 }

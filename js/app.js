@@ -8,15 +8,16 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=3265e2eb9c";
-import { clubFamily, clubName, isPutt } from "./clubs.js?v=3265e2eb9c";
-import { dispersionSvg, progressSvg } from "./charts.js?v=3265e2eb9c";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=3265e2eb9c";
-import { flightPath } from "./flight.js?v=3265e2eb9c";
-import { fmt, fmtShort, lr } from "./format.js?v=3265e2eb9c";
-import * as views from "./views.js?v=3265e2eb9c";
-import * as store from "./store.js?v=3265e2eb9c";
-import { initUpload } from "./upload.js?v=3265e2eb9c";
+} from "./stats.js?v=91b9a719b0";
+import { withoutMissedClubRead } from "./parse.js?v=91b9a719b0";
+import { clubFamily, clubName, isPutt } from "./clubs.js?v=91b9a719b0";
+import { dispersionSvg, progressSvg } from "./charts.js?v=91b9a719b0";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=91b9a719b0";
+import { flightPath } from "./flight.js?v=91b9a719b0";
+import { fmt, fmtShort, lr } from "./format.js?v=91b9a719b0";
+import * as views from "./views.js?v=91b9a719b0";
+import * as store from "./store.js?v=91b9a719b0";
+import { initUpload } from "./upload.js?v=91b9a719b0";
 
 const state = {
   sessions: [], // saved, shared
@@ -350,7 +351,9 @@ bind();
 render();
 store.connect({
   onSessions: (list) => {
-    state.sessions = list.filter((s) => s && s.player && s.date && Array.isArray(s.shots));
+    state.sessions = list
+      .filter((s) => s && s.player && s.date && Array.isArray(s.shots))
+      .map((s) => ({ ...s, shots: s.shots.map(withoutMissedClubRead) }));
     render();
   },
   onStatus: (s) => {
