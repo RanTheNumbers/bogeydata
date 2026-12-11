@@ -1,5 +1,5 @@
 // Turns a GSPro practice-range CSV export into plain shot records.
-import { isPutt } from "./clubs.js?v=91b9a719b0";
+import { isPutt } from "./clubs.js?v=33b152cb79";
 
 // Our field name -> GSPro column header.
 const FIELDS = {
@@ -106,12 +106,6 @@ export function dateFromFilename(name) {
 
 export function faceMeasured(shots) {
   return shots.some((s) => s.faceToTarget);
-}
-
-// A shot whose roll is far longer than its flight almost always had its spin
-// misread by the launch monitor (a few hundred rpm), so GSPro's flight is wrong.
-export function likelyMisread(shot) {
-  return shot.total != null && shot.carry > 0 && shot.total > 1.6 * shot.carry;
 }
 
 // When the monitor misses the club, GSPro writes 0 for clubhead speed and the

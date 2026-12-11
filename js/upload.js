@@ -1,8 +1,8 @@
 // Adding a session: pick the player first, then the file, then confirm the date and save.
-import { parseGsproCsv, dateFromFilename, likelyMisread } from "./parse.js?v=91b9a719b0";
-import { esc } from "./charts.js?v=91b9a719b0";
-import { plural, slug } from "./format.js?v=91b9a719b0";
-import * as store from "./store.js?v=91b9a719b0";
+import { parseGsproCsv, dateFromFilename } from "./parse.js?v=33b152cb79";
+import { esc } from "./charts.js?v=33b152cb79";
+import { plural, slug } from "./format.js?v=33b152cb79";
+import * as store from "./store.js?v=33b152cb79";
 
 const $ = (id) => document.getElementById(id);
 let ctx; // { state, players, allSessions, render, remember }
@@ -59,7 +59,7 @@ async function readFiles(files) {
     try {
       const parsed = parseGsproCsv(await file.text());
       item.shots = parsed.shots;
-      item.excluded = parsed.shots.flatMap((s, i) => (likelyMisread(s) ? [i] : []));
+      item.excluded = [];
     } catch (e) {
       item.error = e.message;
     }
@@ -76,10 +76,7 @@ function renderUpload() {
     .map((p, i) => {
       if (p.error) return `<li><b>${esc(p.name)}</b><span class="err">${esc(p.error)}</span></li>`;
       const clubs = new Set(p.shots.map((s) => s.club)).size;
-      const odd = p.excluded.length
-        ? `<span>${plural(p.excluded.length, "shot")} left out (spin misread)</span>`
-        : "";
-      return `<li><b>${esc(p.name)}</b><span>${plural(p.shots.length, "shot")}, ${plural(clubs, "club")}</span>${odd}
+      return `<li><b>${esc(p.name)}</b><span>${plural(p.shots.length, "shot")}, ${plural(clubs, "club")}</span>
         <label>Date and time<input type="datetime-local" data-k="date" data-i="${i}" value="${esc(p.date)}" required></label></li>`;
     })
     .join("");
