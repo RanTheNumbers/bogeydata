@@ -8,16 +8,16 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=29447c1814";
-import { withoutMissedClubRead } from "./parse.js?v=29447c1814";
-import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=29447c1814";
-import { dispersionSvg, progressSvg } from "./charts.js?v=29447c1814";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=29447c1814";
-import { flightPath } from "./flight.js?v=29447c1814";
-import { fmt, fmtShort, lr } from "./format.js?v=29447c1814";
-import * as views from "./views.js?v=29447c1814";
-import * as store from "./store.js?v=29447c1814";
-import { initUpload } from "./upload.js?v=29447c1814";
+} from "./stats.js?v=57d32c570f";
+import { withoutMissedClubRead } from "./parse.js?v=57d32c570f";
+import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=57d32c570f";
+import { dispersionSvg, progressSvg } from "./charts.js?v=57d32c570f";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=57d32c570f";
+import { flightPath } from "./flight.js?v=57d32c570f";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=57d32c570f";
+import * as views from "./views.js?v=57d32c570f";
+import * as store from "./store.js?v=57d32c570f";
+import { initUpload } from "./upload.js?v=57d32c570f";
 
 const state = {
   sessions: [], // saved, shared
@@ -28,6 +28,7 @@ const state = {
   // Club picked in each section's dropdown, or "all".
   dropMishits: false,
   showTotal: false,
+  ladderKey: "carry", // distance shown in the by-club ladder: "carry" or "total"
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
   metric: "carry",
@@ -114,7 +115,7 @@ function render() {
   }
   drawPattern();
   $("tbl").innerHTML = views.averagesTable(rows);
-  $("ladder").innerHTML = rows.length ? views.carryLadder(rows) : "";
+  $("ladder").innerHTML = rows.length ? views.distanceLadder(rows, state.ladderKey) : "";
   $("metric").innerHTML = PROGRESS_METRICS.map(
     (m) => `<option value="${m.id}"${m.id === state.metric ? " selected" : ""}>${m.label}</option>`,
   ).join("");
@@ -196,7 +197,13 @@ function drawProgress() {
   const sessions = playerSessions().map((s) => ({ ...s, shots: tidy(counted(s)) }));
   const series = progressSeries(sessions, state.pick.progress, metric.id);
   $("progress").innerHTML = series.length
-    ? progressSvg({ ...size($("progress")), series, digits: metric.digits, fmtDate: fmtShort })
+    ? progressSvg({
+        ...size($("progress")),
+        series,
+        digits: metric.digits,
+        fmtDate: fmtShort,
+        fmtTime,
+      })
     : "";
 }
 
@@ -225,6 +232,10 @@ function bind() {
     state.range = "last";
     state.pick = { pattern: "all", dist: "all", flight: "all", progress: "all" };
     remember("player", state.player);
+    render();
+  });
+  $("ladderkey").addEventListener("change", (e) => {
+    state.ladderKey = e.target.value;
     render();
   });
   $("total").addEventListener("change", (e) => {

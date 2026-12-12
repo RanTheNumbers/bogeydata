@@ -1,8 +1,8 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=29447c1814";
-import { esc, marker, niceTicks } from "./charts.js?v=29447c1814";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=29447c1814";
+import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=57d32c570f";
+import { esc, marker, niceTicks } from "./charts.js?v=57d32c570f";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=57d32c570f";
 
 export function playerButtons(names, current) {
   return names
@@ -99,23 +99,27 @@ export function averagesTable(rows) {
 }
 
 // One row per club on a shared yardage scale: a bar from shortest to longest
-// carry and a dot at the average, so overlaps between clubs show at a glance.
-export function carryLadder(rows) {
-  const max = Math.ceil(Math.max(...rows.map((r) => r.carryMax)) / 25) * 25;
-  const min = Math.max(0, Math.floor((Math.min(...rows.map((r) => r.carryMin)) - 5) / 25) * 25);
+// distance and a dot at the average, so overlaps between clubs show at a glance.
+// key is "carry" or "total".
+export function distanceLadder(rows, key = "carry") {
+  const lo = (r) => r[`${key}Min`];
+  const hi = (r) => r[`${key}Max`];
+  const max = Math.ceil(Math.max(...rows.map(hi)) / 25) * 25;
+  const min = Math.max(0, Math.floor((Math.min(...rows.map(lo)) - 5) / 25) * 25);
   const pos = (v) => `${((v - min) / (max - min)) * 100}%`;
   const width = (v) => `${(v / (max - min)) * 100}%`;
   const ticks = niceTicks(min, max, 6)
     .map((t) => `<span style="left:${pos(t)}">${t}</span>`)
     .join("");
   const body = rows
+    .filter((r) => Number.isFinite(lo(r)) && r[key] != null)
     .map(
       (
         r,
-      ) => `<div class="lrow" title="${esc(`${clubName(r.club)}: ${fmt(r.carryMin)} to ${fmt(r.carryMax)} yds`)}">
+      ) => `<div class="lrow" title="${esc(`${clubName(r.club)}: ${fmt(lo(r))} to ${fmt(hi(r))} yds`)}">
         <span class="lname">${esc(clubName(r.club))}</span>
-        <span class="ltrack"><i class="lrange" style="left:${pos(r.carryMin)};width:${width(r.carryMax - r.carryMin)}"></i><i class="ldot" style="left:${pos(r.carry)}"></i></span>
-        <span class="lval">${fmt(r.carry)}</span></div>`,
+        <span class="ltrack"><i class="lrange" style="left:${pos(lo(r))};width:${width(hi(r) - lo(r))}"></i><i class="ldot" style="left:${pos(r[key])}"></i></span>
+        <span class="lval">${fmt(r[key])}</span></div>`,
     )
     .join("");
   return `<div class="lrow laxis"><span></span><span class="ltrack">${ticks}</span><span class="lval">yds</span></div>${body}`;

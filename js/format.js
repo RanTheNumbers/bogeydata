@@ -6,6 +6,8 @@ export const lr = (v) =>
 export const asDate = (s) => new Date(s); // "YYYY-MM-DDTHH:MM" parses as local time
 export const fmtShort = (s) =>
   asDate(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+export const fmtTime = (s) =>
+  asDate(s).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 export const fmtLong = (s) =>
   asDate(s).toLocaleString("en-US", {
     weekday: "short",

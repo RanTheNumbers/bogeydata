@@ -1,7 +1,7 @@
 // SVG markup builders. Each takes sizes and data and returns a string;
 // the app puts it in the page and reads data-tip for hover text.
-import { ellipsePoints } from "./stats.js?v=29447c1814";
-import { FAMILIES } from "./clubs.js?v=29447c1814";
+import { ellipsePoints } from "./stats.js?v=57d32c570f";
+import { FAMILIES } from "./clubs.js?v=57d32c570f";
 
 export function esc(v) {
   return String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -156,24 +156,19 @@ export function dispersionSvg({ W, H, clubs, key = "carry" }) {
 }
 
 // series: [{ date: "YYYY-MM-DDTHH:MM", value, min, max, n }]
-export function progressSvg({ W, H, series, digits, fmtDate }) {
+// Sessions sit evenly spaced in date order, so two on one day never collide.
+// A day with more than one session shows each session's time under its date.
+export function progressSvg({ W, H, series, digits, fmtDate, fmtTime }) {
   if (!series.length) return "";
   const narrow = W < 520;
   const padL = 56;
   const padR = 18;
   const padT = 18;
-  const padB = 34;
-  const times = series.map((p) => new Date(p.date).getTime());
-  let t0 = Math.min(...times);
-  let t1 = Math.max(...times);
-  if (t0 === t1) {
-    t0 -= 864e5 * 7;
-    t1 += 864e5 * 7;
-  } else {
-    const pad = (t1 - t0) * 0.06;
-    t0 -= pad;
-    t1 += pad;
-  }
+  const days = series.map((p) => fmtDate(p.date));
+  const shared = days.some((d, i) => days.indexOf(d) !== i);
+  const padB = shared ? 52 : 34;
+  const gap = (W - padL - padR) / series.length;
+  const xAt = (i) => padL + gap * (i + 0.5);
   const lows = series.map((p) => p.min ?? p.value);
   const highs = series.map((p) => p.max ?? p.value);
   let lo = Math.min(...lows);
@@ -181,7 +176,6 @@ export function progressSvg({ W, H, series, digits, fmtDate }) {
   const span = hi - lo || Math.abs(hi) * 0.1 || 1;
   lo -= span * 0.15;
   hi += span * 0.15;
-  const sx = (t) => padL + ((t - t0) / (t1 - t0)) * (W - padL - padR);
   const sy = (v) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
   const parts = [];
   for (const t of niceTicks(lo, hi, 5)) {
@@ -198,22 +192,27 @@ export function progressSvg({ W, H, series, digits, fmtDate }) {
     );
   const step = Math.max(1, Math.ceil(series.length / (narrow ? 4 : 8)));
   series.forEach((p, i) => {
-    if (i % step === 0 || i === series.length - 1) {
+    if (i % step && i !== series.length - 1) return;
+    const twin = days.filter((d) => d === days[i]).length > 1;
+    const y = H - (shared ? 26 : 8);
+    parts.push(
+      `<text x="${xAt(i)}" y="${y}" text-anchor="middle" class="tick">${esc(days[i])}</text>`,
+    );
+    if (twin)
       parts.push(
-        `<text x="${sx(times[i])}" y="${H - 8}" text-anchor="middle" class="tick">${esc(fmtDate(p.date))}</text>`,
+        `<text x="${xAt(i)}" y="${y + 20}" text-anchor="middle" class="tick">${esc(fmtTime(p.date))}</text>`,
       );
-    }
   });
   for (let i = 0; i < series.length; i++) {
     const p = series[i];
     if (p.min != null)
       parts.push(
-        `<line x1="${sx(times[i])}" x2="${sx(times[i])}" y1="${sy(p.min)}" y2="${sy(p.max)}" stroke="var(--orange)" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>`,
+        `<line x1="${xAt(i)}" x2="${xAt(i)}" y1="${sy(p.min)}" y2="${sy(p.max)}" stroke="var(--orange)" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>`,
       );
   }
   if (series.length > 1) {
     const d = series
-      .map((p, i) => `${i ? "L" : "M"}${sx(times[i]).toFixed(1)} ${sy(p.value).toFixed(1)}`)
+      .map((p, i) => `${i ? "L" : "M"}${xAt(i).toFixed(1)} ${sy(p.value).toFixed(1)}`)
       .join("");
     parts.push(
       `<path d="${d}" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linejoin="round"/>`,
@@ -221,9 +220,9 @@ export function progressSvg({ W, H, series, digits, fmtDate }) {
   }
   series.forEach((p, i) => {
     const range = p.min != null ? `, range ${p.min.toFixed(digits)}–${p.max.toFixed(digits)}` : "";
-    const tip = `${fmtDate(p.date)}: ${p.value.toFixed(digits)} (${p.n} ${p.n === 1 ? "shot" : "shots"}${range})`;
+    const tip = `${fmtDate(p.date)}, ${fmtTime(p.date)}: ${p.value.toFixed(digits)} (${p.n} ${p.n === 1 ? "shot" : "shots"}${range})`;
     parts.push(
-      `<circle cx="${sx(times[i])}" cy="${sy(p.value)}" r="7" class="dot" fill="var(--orange)" stroke="var(--bg)" stroke-width="2" data-tip="${esc(tip)}"/>`,
+      `<circle cx="${xAt(i)}" cy="${sy(p.value)}" r="7" class="dot" fill="var(--orange)" stroke="var(--bg)" stroke-width="2" data-tip="${esc(tip)}"/>`,
     );
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Session averages over time">${parts.join("")}</svg>`;

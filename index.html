@@ -576,12 +576,29 @@
       </style>
       <section class="band" style="background: var(--soft)">
         <div class="wrap">
-          <h2>Carry by club</h2>
+          <h2>
+            <select id="ladderkey" class="h2select" aria-label="Distance">
+              <option value="carry">Carry</option>
+              <option value="total">Total</option>
+            </select>
+            by club
+          </h2>
           <div id="ladder"></div>
         </div>
       </section>
 
       <style>
+        .h2select {
+          font: inherit;
+          color: inherit;
+          background: var(--bg);
+          border: 2px solid var(--rule);
+          border-radius: 8px;
+          padding: 2px 8px;
+          margin-right: 4px;
+          min-height: 48px;
+          cursor: pointer;
+        }
         .clubhead {
           display: flex;
           flex-wrap: wrap;
@@ -897,6 +914,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=29447c1814"></script>
+    <script type="module" src="js/app.js?v=57d32c570f"></script>
   </body>
 </html>
