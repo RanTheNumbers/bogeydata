@@ -280,6 +280,15 @@
         right: 16px;
         margin: 0;
       }
+      .checks {
+        display: flex;
+        flex-direction: column;
+        margin-left: 12px;
+      }
+      .checks .mishit {
+        margin-left: 0;
+        min-height: 44px;
+      }
       .mishit {
         display: inline-flex;
         align-items: center;
@@ -437,21 +446,36 @@
                   ><span class="sr">Club on the fairway</span
                   ><select id="pclub" class="clubsel"></select
                 ></label>
-                <label
-                  class="mishit dot"
-                  data-tip="Mishits are shots that finish much farther short or wide of a straight shot at that club's average distance than the club's other shots do. A session can have none. Clubs with fewer than 5 shots keep every shot."
-                  ><input
-                    type="checkbox"
-                    id="mishits"
-                    aria-describedby="mishit-def"
-                  />
-                  Exclude mishits<span class="sr" id="mishit-def"
-                    >Mishits are shots that finish much farther short or wide of
-                    a straight shot at that club's average distance than the
-                    club's other shots do. A session can have none. Clubs with
-                    fewer than 5 shots keep every shot.</span
-                  ></label
-                >
+                <div class="checks">
+                  <label
+                    class="mishit dot"
+                    data-tip="Mishits are shots that finish much farther short or wide of a straight shot at that club's average distance than the club's other shots do. A session can have none. Clubs with fewer than 5 shots keep every shot."
+                    ><input
+                      type="checkbox"
+                      id="mishits"
+                      aria-describedby="mishit-def"
+                    />
+                    Exclude mishits<span class="sr" id="mishit-def"
+                      >Mishits are shots that finish much farther short or wide
+                      of a straight shot at that club's average distance than
+                      the club's other shots do. A session can have none. Clubs
+                      with fewer than 5 shots keep every shot.</span
+                    ></label
+                  >
+                  <label
+                    class="mishit dot"
+                    data-tip="Best 3: the 3 longest-carry shots with each club in each session."
+                    ><input
+                      type="checkbox"
+                      id="bestpattern"
+                      aria-describedby="bestpattern-def"
+                    />
+                    Best 3<span class="sr" id="bestpattern-def"
+                      >Best 3: the 3 longest-carry shots with each club in each
+                      session.</span
+                    ></label
+                  >
+                </div>
               </div>
               <div class="figs" id="figs"></div>
             </div>
@@ -503,7 +527,22 @@
       </style>
       <section class="band" style="padding-top: 0">
         <div class="wrap">
-          <h2>Club averages</h2>
+          <div class="clubhead">
+            <h2>Club averages</h2>
+            <label
+              class="mishit dot"
+              data-tip="Best 3: the 3 longest-carry shots with each club in each session."
+              ><input
+                type="checkbox"
+                id="besttable"
+                aria-describedby="besttable-def"
+              />
+              Best 3<span class="sr" id="besttable-def"
+                >Best 3: the 3 longest-carry shots with each club in each
+                session.</span
+              ></label
+            >
+          </div>
           <div class="scroll"><table id="tbl"></table></div>
         </div>
       </section>
@@ -935,6 +974,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=3462f8d21b"></script>
+    <script type="module" src="js/app.js?v=c4c6cc76d2"></script>
   </body>
 </html>

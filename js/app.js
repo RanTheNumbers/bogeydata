@@ -1,5 +1,6 @@
 // Page state, rendering and events.
 import {
+  bestShots,
   clubTable,
   groupByClub,
   histogram,
@@ -8,17 +9,17 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=3462f8d21b";
-import { withoutMissedClubRead } from "./parse.js?v=3462f8d21b";
-import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=3462f8d21b";
-import { dispersionSvg, progressSvg } from "./charts.js?v=3462f8d21b";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=3462f8d21b";
-import { flightPath } from "./flight.js?v=3462f8d21b";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=3462f8d21b";
-import * as views from "./views.js?v=3462f8d21b";
-import * as store from "./store.js?v=3462f8d21b";
-import { initUpload } from "./upload.js?v=3462f8d21b";
-import { watchForNewVersion } from "./fresh.js?v=3462f8d21b";
+} from "./stats.js?v=c4c6cc76d2";
+import { withoutMissedClubRead } from "./parse.js?v=c4c6cc76d2";
+import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=c4c6cc76d2";
+import { dispersionSvg, progressSvg } from "./charts.js?v=c4c6cc76d2";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=c4c6cc76d2";
+import { flightPath } from "./flight.js?v=c4c6cc76d2";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=c4c6cc76d2";
+import * as views from "./views.js?v=c4c6cc76d2";
+import * as store from "./store.js?v=c4c6cc76d2";
+import { initUpload } from "./upload.js?v=c4c6cc76d2";
+import { watchForNewVersion } from "./fresh.js?v=c4c6cc76d2";
 
 const state = {
   sessions: [], // saved, shared
@@ -29,6 +30,8 @@ const state = {
   // Club picked in each section's dropdown, or "all".
   dropMishits: false,
   showTotal: false,
+  bestPattern: false, // shot pattern shows only each session's best 3 per club
+  bestTable: false, // club averages use only each session's best 3 per club
   ladderKey: "carry", // distance shown in the by-club ladder: "carry" or "total"
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
@@ -89,6 +92,8 @@ function sessionsInRange() {
 }
 
 const tidy = (shots) => (state.dropMishits ? withoutMishits(shots) : shots);
+// Each session's best shots, pooled; mishit exclusion has nothing to remove from these.
+const bestInRange = () => sessionsInRange().flatMap((s) => bestShots(counted(s)));
 const shotsInRange = () => tidy(sessionsInRange().flatMap(counted));
 
 // ---------- rendering ----------
@@ -107,9 +112,9 @@ function render() {
   if (!has) return;
 
   const shots = shotsInRange();
-  const rows = clubTable(shots);
-  const clubs = rows.map((r) => r.club);
+  const clubs = clubTable(shots).map((r) => r.club);
   state.colors = clubColors(clubs);
+  const rows = clubTable(state.bestTable ? bestInRange() : shots);
   for (const r of rows) r.color = state.colors.get(r.club);
   for (const [key, id] of PICKERS) {
     if (state.pick[key] !== "all" && !clubs.includes(state.pick[key])) state.pick[key] = "all";
@@ -150,23 +155,25 @@ const PICKERS = [
 ];
 
 // Shots in range for one section's club pick.
-function picked(key) {
+function picked(key, best = false) {
   const club = state.pick[key];
-  const shots = shotsInRange();
+  const shots = best ? bestInRange() : shotsInRange();
   return club === "all" ? shots : shots.filter((s) => s.club === club);
 }
 
 function drawPattern() {
   const fig = $("pattern");
   const key = state.showTotal ? "total" : "carry";
-  $("figs").innerHTML = views.figures(patternSummary(picked("pattern")));
-  const clubs = [...groupByClub(picked("pattern"))].map(([club, shots]) => ({
+  const shots = picked("pattern", state.bestPattern);
+  $("figs").innerHTML = views.figures(patternSummary(shots));
+  const clubs = [...groupByClub(shots)].map(([club, shots]) => ({
     club,
     name: clubName(club),
     family: clubFamily(club),
     color: state.colors.get(club),
     shots: shots.filter((s) => s.offline != null && s[key] != null),
-    ellipse: patternEllipse(shots, key),
+    // Three best shots can sit in a line and stretch an oval across the page; skip it.
+    ellipse: state.bestPattern && shots.length <= 3 ? null : patternEllipse(shots, key),
   }));
   $("legend").innerHTML = clubs.length > 1 ? views.legend(clubs) : "";
   fig.innerHTML = clubs.length
@@ -245,6 +252,14 @@ function bind() {
   $("total").addEventListener("change", (e) => {
     state.showTotal = e.target.checked;
     drawPattern();
+  });
+  $("bestpattern").addEventListener("change", (e) => {
+    state.bestPattern = e.target.checked;
+    drawPattern();
+  });
+  $("besttable").addEventListener("change", (e) => {
+    state.bestTable = e.target.checked;
+    render();
   });
   $("mishits").addEventListener("change", (e) => {
     state.dropMishits = e.target.checked;
