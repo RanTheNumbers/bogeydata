@@ -1,6 +1,7 @@
 // Page state, rendering and events.
 import {
   bestShots,
+  usualStrike,
   clubTable,
   groupByClub,
   histogram,
@@ -9,17 +10,17 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=c4c6cc76d2";
-import { withoutMissedClubRead } from "./parse.js?v=c4c6cc76d2";
-import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=c4c6cc76d2";
-import { dispersionSvg, progressSvg } from "./charts.js?v=c4c6cc76d2";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=c4c6cc76d2";
-import { flightPath } from "./flight.js?v=c4c6cc76d2";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=c4c6cc76d2";
-import * as views from "./views.js?v=c4c6cc76d2";
-import * as store from "./store.js?v=c4c6cc76d2";
-import { initUpload } from "./upload.js?v=c4c6cc76d2";
-import { watchForNewVersion } from "./fresh.js?v=c4c6cc76d2";
+} from "./stats.js?v=d310a2d916";
+import { withoutMissedClubRead } from "./parse.js?v=d310a2d916";
+import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=d310a2d916";
+import { dispersionSvg, progressSvg } from "./charts.js?v=d310a2d916";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=d310a2d916";
+import { flightPath } from "./flight.js?v=d310a2d916";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=d310a2d916";
+import * as views from "./views.js?v=d310a2d916";
+import * as store from "./store.js?v=d310a2d916";
+import { initUpload } from "./upload.js?v=d310a2d916";
+import { watchForNewVersion } from "./fresh.js?v=d310a2d916";
 
 const state = {
   sessions: [], // saved, shared
@@ -93,7 +94,11 @@ function sessionsInRange() {
 
 const tidy = (shots) => (state.dropMishits ? withoutMishits(shots) : shots);
 // Each session's best shots, pooled; mishit exclusion has nothing to remove from these.
-const bestInRange = () => sessionsInRange().flatMap((s) => bestShots(counted(s)));
+const usual = () => usualStrike(playerSessions().flatMap(counted));
+const bestInRange = () => {
+  const u = usual();
+  return sessionsInRange().flatMap((s) => bestShots(counted(s), u));
+};
 const shotsInRange = () => tidy(sessionsInRange().flatMap(counted));
 
 // ---------- rendering ----------
@@ -205,7 +210,7 @@ function drawProgress() {
   const metric = PROGRESS_METRICS.find((m) => m.id === state.metric);
   const sessions = playerSessions().map((s) => ({ ...s, shots: tidy(counted(s)) }));
   $("statwrap").hidden = !metric.best;
-  const series = progressSeries(sessions, state.pick.progress, metric.id, state.stat);
+  const series = progressSeries(sessions, state.pick.progress, metric.id, state.stat, usual());
   $("progress").innerHTML = series.length
     ? progressSvg({
         ...size($("progress")),

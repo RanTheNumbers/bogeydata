@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=c4c6cc76d2";
+import { compareClubs } from "./clubs.js?v=d310a2d916";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -125,26 +125,59 @@ export const PROGRESS_METRICS = [
 ];
 
 // One point per session that has shots with this club ("all" for every club).
-// A session's best shots: the 3 longest carries with each club, a measure of what
-// the golfer can do when swinging well. Fewer if a club has fewer than 3 shots.
+function median(xs) {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+// A golfer's usual launch and spin with each club, from every shot he has logged.
+// Medians, so a few bad strikes don't move them.
+export function usualStrike(shots) {
+  const out = new Map();
+  for (const [club, list] of groupByClub(shots))
+    out.set(club, {
+      launch: median(values(list, "launch")),
+      spin: median(values(list, "backSpin")),
+    });
+  return out;
+}
+
+// A clean strike launches no more than 4° below the club's usual launch and spins at
+// least 75% of its usual spin. Thin and skulled shots fly low with little spin and fail.
+export const CLEAN_LAUNCH_DROP = 4;
+export const CLEAN_SPIN_SHARE = 0.75;
+export function cleanStrike(shot, usual) {
+  if (!usual) return true;
+  const lowLaunch =
+    usual.launch != null && shot.launch != null && shot.launch < usual.launch - CLEAN_LAUNCH_DROP;
+  const lowSpin =
+    usual.spin != null && shot.backSpin != null && shot.backSpin < usual.spin * CLEAN_SPIN_SHARE;
+  return !lowLaunch && !lowSpin;
+}
+
+// A session's best shots: the 3 longest carries among clean strikes with each club,
+// a measure of what the golfer can do when swinging well. Fewer if a club has fewer.
+// usual: from usualStrike over all the golfer's shots.
 export const BEST_N = 3;
-export function bestShots(shots) {
-  return [...groupByClub(shots).values()].flatMap((list) =>
+export function bestShots(shots, usual = new Map()) {
+  return [...groupByClub(shots)].flatMap(([club, list]) =>
     list
-      .filter((s) => s.carry != null)
+      .filter((s) => s.carry != null && cleanStrike(s, usual.get(club)))
       .sort((a, b) => b.carry - a.carry)
       .slice(0, BEST_N),
   );
 }
 
 // mode: "avg" uses every shot; "best" uses bestShots, for metrics marked best.
-export function progressSeries(sessions, club, metricId, mode = "avg") {
+export function progressSeries(sessions, club, metricId, mode = "avg", usual = new Map()) {
   const metric = PROGRESS_METRICS.find((m) => m.id === metricId);
   const useBest = mode === "best" && metric.best;
   const out = [];
   for (const ses of sessions) {
     const mine = club === "all" ? ses.shots : ses.shots.filter((s) => s.club === club);
-    const shots = useBest ? bestShots(mine) : mine;
+    const shots = useBest ? bestShots(mine, usual) : mine;
     const v = shots.length ? metric.fn(shots) : null;
     if (v == null) continue;
     const raw = values(shots, metric.id).map((x) => x * (metric.scale || 1));

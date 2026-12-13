@@ -1,9 +1,9 @@
 // Adding a session: pick the player first, then the file, then confirm the date and save.
-import { parseGsproCsv, dateFromFilename } from "./parse.js?v=c4c6cc76d2";
-import { esc } from "./charts.js?v=c4c6cc76d2";
-import { plural, slug } from "./format.js?v=c4c6cc76d2";
-import { notifySession } from "./notify.js?v=c4c6cc76d2";
-import * as store from "./store.js?v=c4c6cc76d2";
+import { parseGsproCsv, dateFromFilename } from "./parse.js?v=d310a2d916";
+import { esc } from "./charts.js?v=d310a2d916";
+import { plural, slug } from "./format.js?v=d310a2d916";
+import { notifySession } from "./notify.js?v=d310a2d916";
+import * as store from "./store.js?v=d310a2d916";
 
 const $ = (id) => document.getElementById(id);
 let ctx; // { state, players, allSessions, render, remember }
