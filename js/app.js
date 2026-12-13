@@ -8,17 +8,17 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=bdddc7bd1d";
-import { withoutMissedClubRead } from "./parse.js?v=bdddc7bd1d";
-import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=bdddc7bd1d";
-import { dispersionSvg, progressSvg } from "./charts.js?v=bdddc7bd1d";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=bdddc7bd1d";
-import { flightPath } from "./flight.js?v=bdddc7bd1d";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=bdddc7bd1d";
-import * as views from "./views.js?v=bdddc7bd1d";
-import * as store from "./store.js?v=bdddc7bd1d";
-import { initUpload } from "./upload.js?v=bdddc7bd1d";
-import { watchForNewVersion } from "./fresh.js?v=bdddc7bd1d";
+} from "./stats.js?v=1cc3fb296e";
+import { withoutMissedClubRead } from "./parse.js?v=1cc3fb296e";
+import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=1cc3fb296e";
+import { dispersionSvg, progressSvg } from "./charts.js?v=1cc3fb296e";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=1cc3fb296e";
+import { flightPath } from "./flight.js?v=1cc3fb296e";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=1cc3fb296e";
+import * as views from "./views.js?v=1cc3fb296e";
+import * as store from "./store.js?v=1cc3fb296e";
+import { initUpload } from "./upload.js?v=1cc3fb296e";
+import { watchForNewVersion } from "./fresh.js?v=1cc3fb296e";
 
 const state = {
   sessions: [], // saved, shared
@@ -33,6 +33,7 @@ const state = {
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
   metric: "carry",
+  stat: "avg", // By session: "avg" of every shot or "best" shots only
   pending: [], // parsed files waiting for the upload dialog's Save
 };
 
@@ -196,7 +197,8 @@ function drawDistribution() {
 function drawProgress() {
   const metric = PROGRESS_METRICS.find((m) => m.id === state.metric);
   const sessions = playerSessions().map((s) => ({ ...s, shots: tidy(counted(s)) }));
-  const series = progressSeries(sessions, state.pick.progress, metric.id);
+  $("statwrap").hidden = !metric.best;
+  const series = progressSeries(sessions, state.pick.progress, metric.id, state.stat);
   $("progress").innerHTML = series.length
     ? progressSvg({
         ...size($("progress")),
@@ -264,6 +266,10 @@ function bind() {
       redrawFor[key]();
     });
   }
+  $("stat").addEventListener("change", (e) => {
+    state.stat = e.target.value;
+    drawProgress();
+  });
   $("metric").addEventListener("change", (e) => {
     state.metric = e.target.value;
     drawProgress();

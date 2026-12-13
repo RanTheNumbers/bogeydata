@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=bdddc7bd1d";
+import { compareClubs } from "./clubs.js?v=1cc3fb296e";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -100,14 +100,23 @@ export function clubTable(shots) {
 
 // Metrics the progress chart can plot. "fn" turns one session's shots into a number.
 export const PROGRESS_METRICS = [
-  { id: "carry", label: "Carry (yds)", digits: 0, fn: (s) => mean(values(s, "carry")) },
+  // best: the metric can also be shown for each session's best shots (see bestShots).
+  { id: "carry", label: "Carry (yds)", digits: 0, best: true, fn: (s) => mean(values(s, "carry")) },
+  { id: "total", label: "Total (yds)", digits: 0, best: true, fn: (s) => mean(values(s, "total")) },
   {
     id: "clubSpeed",
     label: "Clubhead speed (mph)",
     digits: 1,
+    best: true,
     fn: (s) => mean(values(s, "clubSpeed")),
   },
-  { id: "smash", label: "Smash factor", digits: 2, fn: (s) => mean(values(s, "smash")) },
+  {
+    id: "smash",
+    label: "Smash factor",
+    digits: 2,
+    best: true,
+    fn: (s) => mean(values(s, "smash")),
+  },
   { id: "launch", label: "Launch angle (°)", digits: 1, fn: (s) => mean(values(s, "launch")) },
   { id: "aoa", label: "Attack angle (°)", digits: 1, fn: (s) => mean(values(s, "aoa")) },
   { id: "path", label: "Club path (°)", digits: 1, fn: (s) => mean(values(s, "path")) },
@@ -116,11 +125,26 @@ export const PROGRESS_METRICS = [
 ];
 
 // One point per session that has shots with this club ("all" for every club).
-export function progressSeries(sessions, club, metricId) {
+// A session's best shots: the 3 longest carries with each club, a measure of what
+// the golfer can do when swinging well. Fewer if a club has fewer than 3 shots.
+export const BEST_N = 3;
+export function bestShots(shots) {
+  return [...groupByClub(shots).values()].flatMap((list) =>
+    list
+      .filter((s) => s.carry != null)
+      .sort((a, b) => b.carry - a.carry)
+      .slice(0, BEST_N),
+  );
+}
+
+// mode: "avg" uses every shot; "best" uses bestShots, for metrics marked best.
+export function progressSeries(sessions, club, metricId, mode = "avg") {
   const metric = PROGRESS_METRICS.find((m) => m.id === metricId);
+  const useBest = mode === "best" && metric.best;
   const out = [];
   for (const ses of sessions) {
-    const shots = club === "all" ? ses.shots : ses.shots.filter((s) => s.club === club);
+    const mine = club === "all" ? ses.shots : ses.shots.filter((s) => s.club === club);
+    const shots = useBest ? bestShots(mine) : mine;
     const v = shots.length ? metric.fn(shots) : null;
     if (v == null) continue;
     const raw = values(shots, metric.id).map((x) => x * (metric.scale || 1));

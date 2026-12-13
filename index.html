@@ -718,6 +718,18 @@
               ><span class="sr">Measure</span
               ><select id="metric"></select
             ></label>
+            <label
+              id="statwrap"
+              class="dot"
+              data-tip="Best 3: the average of the 3 longest-carry shots with each club in that session."
+              ><span class="sr"
+                >Best 3: the average of the 3 longest-carry shots with each club
+                in that session.</span
+              ><select id="stat">
+                <option value="avg">Average</option>
+                <option value="best">Best 3</option>
+              </select></label
+            >
           </div>
           <div class="fig" id="progress"></div>
         </div>
@@ -914,6 +926,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=bdddc7bd1d"></script>
+    <script type="module" src="js/app.js?v=1cc3fb296e"></script>
   </body>
 </html>
