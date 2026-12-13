@@ -1,9 +1,9 @@
 // Adding a session: pick the player first, then the file, then confirm the date and save.
-import { parseGsproCsv, dateFromFilename } from "./parse.js?v=1cc3fb296e";
-import { esc } from "./charts.js?v=1cc3fb296e";
-import { plural, slug } from "./format.js?v=1cc3fb296e";
-import { notifySession } from "./notify.js?v=1cc3fb296e";
-import * as store from "./store.js?v=1cc3fb296e";
+import { parseGsproCsv, dateFromFilename } from "./parse.js?v=3462f8d21b";
+import { esc } from "./charts.js?v=3462f8d21b";
+import { plural, slug } from "./format.js?v=3462f8d21b";
+import { notifySession } from "./notify.js?v=3462f8d21b";
+import * as store from "./store.js?v=3462f8d21b";
 
 const $ = (id) => document.getElementById(id);
 let ctx; // { state, players, allSessions, render, remember }
@@ -79,7 +79,7 @@ function renderUpload() {
       const clubs = new Set(p.shots.map((s) => s.club)).size;
       return `<li><b>${esc(p.name)}</b><span>${plural(p.shots.length, "shot")}, ${plural(clubs, "club")}</span>
         <label>Date and time<input type="datetime-local" data-k="date" data-i="${i}" value="${esc(p.date)}" required></label>
-        <label>Optional: Primary swing thought(s):<textarea data-k="thought" data-i="${i}" rows="2">${esc(p.thought || "")}</textarea></label></li>`;
+        <label class="thought">Optional: Primary swing thought(s):<textarea data-k="thought" data-i="${i}" rows="2">${esc(p.thought || "")}</textarea></label></li>`;
     })
     .join("");
   $("upsave").disabled = !ctx.state.pending.some((p) => !p.error);

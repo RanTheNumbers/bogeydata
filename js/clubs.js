@@ -25,6 +25,7 @@ export const CLUB_ORDER = [
   "PW",
   "AW",
   "GW",
+  "56",
   "SW",
   "LW",
   "PT",
@@ -34,6 +35,7 @@ const WEDGES = {
   PW: "Pitching Wedge",
   AW: "Approach Wedge",
   GW: "Gap Wedge",
+  56: "56°", // Joe's 56-degree wedge; GSPro has no code for it, so his shots were relabeled
   SW: "Sand Wedge",
   LW: "Lob Wedge",
 };
