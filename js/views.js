@@ -7,9 +7,9 @@ import {
   FAMILIES,
   isPutt,
   shortName,
-} from "./clubs.js?v=e7c71b38af";
-import { esc, marker, niceTicks } from "./charts.js?v=e7c71b38af";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=e7c71b38af";
+} from "./clubs.js?v=3ea210b17f";
+import { esc, marker, niceTicks } from "./charts.js?v=3ea210b17f";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=3ea210b17f";
 
 export function playerButtons(names, current) {
   return names
@@ -98,7 +98,7 @@ const COLS = [
   [["Attack"], (r) => (r.aoa == null ? "–" : `${signed(r.aoa)}°`)],
   [["Path"], (r) => (r.path == null ? "–" : `${signed(r.path)}°`)],
   [["Spin"], (r) => (r.backSpin == null ? "–" : Math.round(r.backSpin).toLocaleString("en-US"))],
-  [["Height", "ft"], (r) => (r.peak == null ? "–" : fmt(r.peak * 3))],
+  [["Height", "ft"], (r) => (r.peak == null ? "–" : fmt(r.peak))],
   [["Offline", "yds"], (r) => fmt(r.offline), "Average yards off the line, left or right"],
 ];
 
@@ -178,7 +178,7 @@ export function sessionList(sessions, localIds) {
           <td><input type="checkbox" aria-label="Count shot ${i + 1}" data-ses="${esc(s.id)}" data-i="${i}"${out.has(i) ? "" : " checked"}></td>
           <td>${esc(clubName(x.club))}</td><td>${fmt(x.carry)}</td><td>${fmt(x.total)}</td><td>${fmt(x.clubSpeed)}</td>
           <td>${fmt(x.smash, 2)}</td><td>${fmt(x.launch, 1)}</td><td>${signed(x.aoa)}</td><td>${signed(x.path)}</td>
-          <td>${x.backSpin == null ? "–" : Math.round(x.backSpin).toLocaleString("en-US")}</td><td>${x.peak == null ? "–" : fmt(x.peak * 3)}</td><td>${lr(x.offline)}</td></tr>`,
+          <td>${x.backSpin == null ? "–" : Math.round(x.backSpin).toLocaleString("en-US")}</td><td>${x.peak == null ? "–" : fmt(x.peak)}</td><td>${lr(x.offline)}</td></tr>`,
         )
         .join("");
       const unsaved = localIds.has(s.id) ? " · not saved" : "";

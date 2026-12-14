@@ -10,8 +10,8 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=e7c71b38af";
-import { withoutMissedClubRead } from "./parse.js?v=e7c71b38af";
+} from "./stats.js?v=3ea210b17f";
+import { withoutMissedClubRead } from "./parse.js?v=3ea210b17f";
 import {
   clubColors,
   clubFamily,
@@ -19,15 +19,15 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=e7c71b38af";
-import { dispersionSvg, progressSvg } from "./charts.js?v=e7c71b38af";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=e7c71b38af";
-import { flightPath } from "./flight.js?v=e7c71b38af";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=e7c71b38af";
-import * as views from "./views.js?v=e7c71b38af";
-import * as store from "./store.js?v=e7c71b38af";
-import { initUpload } from "./upload.js?v=e7c71b38af";
-import { watchForNewVersion } from "./fresh.js?v=e7c71b38af";
+} from "./clubs.js?v=3ea210b17f";
+import { dispersionSvg, progressSvg } from "./charts.js?v=3ea210b17f";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=3ea210b17f";
+import { flightPath } from "./flight.js?v=3ea210b17f";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=3ea210b17f";
+import * as views from "./views.js?v=3ea210b17f";
+import * as store from "./store.js?v=3ea210b17f";
+import { initUpload } from "./upload.js?v=3ea210b17f";
+import { watchForNewVersion } from "./fresh.js?v=3ea210b17f";
 
 const state = {
   sessions: [], // saved, shared
@@ -264,7 +264,7 @@ function drawFlight() {
     ...flightPath(s),
     club: s.club,
     color: state.colors.get(s.club),
-    tip: `${clubName(s.club)}: ${fmt(s.carry)} yds carry, ${s.peak == null ? "" : `${fmt(s.peak * 3)} ft high, `}${lr(s.offline)}, ${s.date}`,
+    tip: `${clubName(s.club)}: ${fmt(s.carry)} yds carry, ${s.peak == null ? "" : `${fmt(s.peak)} ft high, `}${lr(s.offline)}, ${s.date}`,
   }));
   $("tside").innerHTML = trajectorySvg({ ...size($("tside")), paths, view: "side" });
   const top = state.pick.top;

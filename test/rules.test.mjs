@@ -94,7 +94,7 @@ test("flight path lands at the carry and peaks at the measured height", async ()
   for (const s of shots.slice(0, 18)) {
     const { side, top } = flightPath(s);
     assert.ok(Math.abs(side.at(-1).x - s.carry) < 0.01);
-    assert.ok(Math.abs(Math.max(...side.map((p) => p.y)) - s.peak * 3) < s.peak * 0.08);
+    assert.ok(Math.abs(Math.max(...side.map((p) => p.y)) - s.peak) < s.peak * 0.08);
     assert.ok(Math.abs(top.at(-1).z - s.offline) < 0.01);
   }
 });

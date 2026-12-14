@@ -1,5 +1,5 @@
 // Turns a GSPro practice-range CSV export into plain shot records.
-import { isPutt } from "./clubs.js?v=e7c71b38af";
+import { isPutt } from "./clubs.js?v=3ea210b17f";
 
 // Our field name -> GSPro column header.
 const FIELDS = {
@@ -13,7 +13,7 @@ const FIELDS = {
   hla: "HLA",
   backSpin: "BackSpin",
   sideSpin: "SideSpin",
-  peak: "PeakHeight",
+  peak: "PeakHeight", // feet: a 58 mph wedge launched at 30° reports about 34
   descent: "Decent", // GSPro's spelling
   offline: "Offline",
   path: "Path",

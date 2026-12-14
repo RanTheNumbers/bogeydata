@@ -1,8 +1,8 @@
 // Emails Luke when a session is added, through FormSubmit (formsubmit.co), which forwards
 // a posted form to an inbox with no account or server of our own.
-import { NOTIFY_URL } from "./config.js?v=e7c71b38af";
-import { clubName, compareClubs } from "./clubs.js?v=e7c71b38af";
-import { fmtLong, plural } from "./format.js?v=e7c71b38af";
+import { NOTIFY_URL } from "./config.js?v=3ea210b17f";
+import { clubName, compareClubs } from "./clubs.js?v=3ea210b17f";
+import { fmtLong, plural } from "./format.js?v=3ea210b17f";
 
 export function sessionEmail({ player, date, shots, thought }) {
   const clubs = [...new Set(shots.map((s) => s.club))].sort(compareClubs).map(clubName);

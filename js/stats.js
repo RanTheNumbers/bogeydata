@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=e7c71b38af";
+import { compareClubs } from "./clubs.js?v=3ea210b17f";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -123,7 +123,7 @@ export const PROGRESS_METRICS = [
   { id: "aoa", label: "Attack angle (°)", digits: 1, fn: (s) => mean(values(s, "aoa")) },
   { id: "path", label: "Club path (°)", digits: 1, fn: (s) => mean(values(s, "path")) },
   { id: "backSpin", label: "Spin", digits: 0, fn: (s) => mean(values(s, "backSpin")) },
-  { id: "peak", label: "Height (ft)", digits: 0, fn: (s) => mean(values(s, "peak")) * 3, scale: 3 },
+  { id: "peak", label: "Height (ft)", digits: 0, fn: (s) => mean(values(s, "peak")) },
 ];
 
 // One point per session that has shots with this club ("all" for every club).

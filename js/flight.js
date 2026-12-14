@@ -36,7 +36,7 @@ function simulate(ballSpeed, launchDeg, backSpin) {
 // right (+) or left (-) of the target line.
 export function flightPath(shot, samples = 48) {
   const carry = shot.carry;
-  const peakFt = shot.peak != null ? shot.peak * 3 : null;
+  const peakFt = shot.peak ?? null;
   const canSim = shot.ballSpeed > 0 && shot.launch > 0;
   // Without launch data, fall back to a plain arc peaking at a quarter of the carry.
   const raw = canSim
