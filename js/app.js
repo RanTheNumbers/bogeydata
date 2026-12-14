@@ -10,8 +10,8 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=3ea210b17f";
-import { withoutMissedClubRead } from "./parse.js?v=3ea210b17f";
+} from "./stats.js?v=a75b01daf4";
+import { withoutMissedClubRead } from "./parse.js?v=a75b01daf4";
 import {
   clubColors,
   clubFamily,
@@ -19,15 +19,16 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=3ea210b17f";
-import { dispersionSvg, progressSvg } from "./charts.js?v=3ea210b17f";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=3ea210b17f";
-import { flightPath } from "./flight.js?v=3ea210b17f";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=3ea210b17f";
-import * as views from "./views.js?v=3ea210b17f";
-import * as store from "./store.js?v=3ea210b17f";
-import { initUpload } from "./upload.js?v=3ea210b17f";
-import { watchForNewVersion } from "./fresh.js?v=3ea210b17f";
+} from "./clubs.js?v=a75b01daf4";
+import { dispersionSvg, progressSvg } from "./charts.js?v=a75b01daf4";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=a75b01daf4";
+import { flightPath } from "./flight.js?v=a75b01daf4";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=a75b01daf4";
+import * as views from "./views.js?v=a75b01daf4";
+import * as store from "./store.js?v=a75b01daf4";
+import { initUpload } from "./upload.js?v=a75b01daf4";
+import { holeFor, holeSvg } from "./holes.js?v=a75b01daf4";
+import { watchForNewVersion } from "./fresh.js?v=a75b01daf4";
 
 const state = {
   sessions: [], // saved, shared
@@ -196,9 +197,14 @@ function drawPattern() {
     ellipse: state.bestPattern && shots.length <= 3 ? null : patternEllipse(shots, key),
   }));
   $("legend").innerHTML = clubs.length > 1 ? views.codeLegend(clubs) : "";
-  fig.innerHTML = clubs.length
-    ? dispersionSvg({ W: fig.clientWidth, H: fig.clientHeight, clubs, key })
-    : "";
+  const hole = holeFor(state.player, state.pick.pattern);
+  const W = fig.clientWidth;
+  const H = fig.clientHeight;
+  fig.innerHTML = !clubs.length
+    ? ""
+    : hole
+      ? holeSvg({ W, H, hole, clubs, key })
+      : dispersionSvg({ W, H, clubs, key });
 }
 
 const size = (el) => ({ W: el.clientWidth, H: el.clientHeight });

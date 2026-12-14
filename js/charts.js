@@ -1,6 +1,6 @@
 // SVG markup builders. Each takes sizes and data and returns a string;
 // the app puts it in the page and reads data-tip for hover text.
-import { ellipsePoints } from "./stats.js?v=3ea210b17f";
+import { ellipsePoints } from "./stats.js?v=a75b01daf4";
 
 export function esc(v) {
   return String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,7 +29,7 @@ export function marker(shape, x, y, size, attrs) {
   return `<circle cx="${x}" cy="${y}" r="${r}" ${attrs}/>`;
 }
 
-const leftRight = (v) =>
+export const leftRight = (v) =>
   Math.abs(v) < 0.5 ? "on line" : `${Math.abs(v).toFixed(0)} ${v < 0 ? "L" : "R"}`;
 
 // clubs: [{ club, name, short, family, color, shots: [{ offline, carry, total, date }], ellipse }]

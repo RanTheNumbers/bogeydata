@@ -7,9 +7,9 @@ import {
   FAMILIES,
   isPutt,
   shortName,
-} from "./clubs.js?v=3ea210b17f";
-import { esc, marker, niceTicks } from "./charts.js?v=3ea210b17f";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=3ea210b17f";
+} from "./clubs.js?v=a75b01daf4";
+import { esc, marker, niceTicks } from "./charts.js?v=a75b01daf4";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=a75b01daf4";
 
 export function playerButtons(names, current) {
   return names
