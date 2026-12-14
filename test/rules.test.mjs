@@ -201,6 +201,36 @@ test("best shots skip thin strikes", async () => {
   );
 });
 
+test("best 50% keeps the longest half of each club's shots, rounded up", async () => {
+  const { bestShots } = await import("../js/stats.js");
+  const shots = [70, 90, 80, 60, 100].map((carry) => ({ club: "I7", carry }));
+  shots.push({ club: "DR", carry: 150 });
+  const best = bestShots(shots, new Map(), "half")
+    .map((s) => s.carry)
+    .sort((a, b) => a - b);
+  assert.deepEqual(best, [80, 90, 100, 150]);
+  const six = [70, 90, 80, 60, 100, 85].map((carry) => ({ club: "I7", carry }));
+  assert.deepEqual(
+    bestShots(six, new Map(), "half").map((s) => s.carry),
+    [100, 90, 85],
+  );
+});
+
+test("best 50% skips thin strikes", async () => {
+  const { bestShots } = await import("../js/stats.js");
+  const usual = new Map([["56", { launch: 30, spin: 8000 }]]);
+  const shots = [
+    { club: "56", carry: 95, launch: 15, backSpin: 3000 }, // skulled over the green
+    { club: "56", carry: 78, launch: 28, backSpin: 9000 },
+    { club: "56", carry: 74, launch: 31, backSpin: 8400 },
+    { club: "56", carry: 70, launch: 30, backSpin: 7000 },
+  ];
+  assert.deepEqual(
+    bestShots(shots, usual, "half").map((s) => s.carry),
+    [78, 74],
+  );
+});
+
 test("club table keeps each club's clubhead speed range, skipping missed reads", () => {
   const shots = [
     { club: "I7", carry: 150, total: 160, clubSpeed: 80 },

@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=01e4ada106";
+import { compareClubs } from "./clubs.js?v=68df9fb345";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -159,27 +159,30 @@ export function cleanStrike(shot, usual) {
   return !lowLaunch && !lowSpin;
 }
 
-// A session's best shots: the 3 longest carries among clean strikes with each club,
-// a measure of what the golfer can do when swinging well. Fewer if a club has fewer.
+// A session's best shots: the longest carries among clean strikes with each club,
+// a measure of what the golfer can do when swinging well.
+// how: "3" keeps the 3 longest; "half" keeps the longest half of that club's shots in the
+// session (rounded up). Fewer if a club has fewer clean strikes.
 // usual: from usualStrike over all the golfer's shots.
 export const BEST_N = 3;
-export function bestShots(shots, usual = new Map()) {
+export function bestShots(shots, usual = new Map(), how = "3") {
   return [...groupByClub(shots)].flatMap(([club, list]) =>
     list
       .filter((s) => s.carry != null && cleanStrike(s, usual.get(club)))
       .sort((a, b) => b.carry - a.carry)
-      .slice(0, BEST_N),
+      .slice(0, how === "half" ? Math.ceil(list.length / 2) : BEST_N),
   );
 }
 
-// mode: "avg" uses every shot; "best" uses bestShots, for metrics marked best.
+// mode: "avg" uses every shot; "best" (Best 3) or "half" (Best 50%) uses bestShots,
+// for metrics marked best.
 export function progressSeries(sessions, club, metricId, mode = "avg", usual = new Map()) {
   const metric = PROGRESS_METRICS.find((m) => m.id === metricId);
-  const useBest = mode === "best" && metric.best;
+  const useBest = mode !== "avg" && metric.best;
   const out = [];
   for (const ses of sessions) {
     const mine = club === "all" ? ses.shots : ses.shots.filter((s) => s.club === club);
-    const shots = useBest ? bestShots(mine, usual) : mine;
+    const shots = useBest ? bestShots(mine, usual, mode === "half" ? "half" : "3") : mine;
     const v = shots.length ? metric.fn(shots) : null;
     if (v == null) continue;
     const raw = values(shots, metric.id).map((x) => x * (metric.scale || 1));

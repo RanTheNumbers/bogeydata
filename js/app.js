@@ -10,8 +10,8 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=01e4ada106";
-import { withoutMissedClubRead } from "./parse.js?v=01e4ada106";
+} from "./stats.js?v=68df9fb345";
+import { withoutMissedClubRead } from "./parse.js?v=68df9fb345";
 import {
   clubColors,
   clubFamily,
@@ -19,16 +19,16 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=01e4ada106";
-import { dispersionSvg, progressSvg } from "./charts.js?v=01e4ada106";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=01e4ada106";
-import { flightPath } from "./flight.js?v=01e4ada106";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=01e4ada106";
-import * as views from "./views.js?v=01e4ada106";
-import * as store from "./store.js?v=01e4ada106";
-import { initUpload } from "./upload.js?v=01e4ada106";
-import { holeFor, holeSvg } from "./holes.js?v=01e4ada106";
-import { watchForNewVersion } from "./fresh.js?v=01e4ada106";
+} from "./clubs.js?v=68df9fb345";
+import { dispersionSvg, progressSvg } from "./charts.js?v=68df9fb345";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=68df9fb345";
+import { flightPath } from "./flight.js?v=68df9fb345";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=68df9fb345";
+import * as views from "./views.js?v=68df9fb345";
+import * as store from "./store.js?v=68df9fb345";
+import { initUpload } from "./upload.js?v=68df9fb345";
+import { holeFor, holeSvg } from "./holes.js?v=68df9fb345";
+import { watchForNewVersion } from "./fresh.js?v=68df9fb345";
 
 const state = {
   sessions: [], // saved, shared
@@ -39,15 +39,17 @@ const state = {
   // Club picked in each section's dropdown, or "all".
   dropMishits: false,
   showTotal: false,
-  bestPattern: true, // shot pattern shows only each session's best 3 per club
-  bestTable: false, // club averages use only each session's best 3 per club
-  bestLadder: false, // the by-club chart uses only each session's best 3 per club
+  // Best shots used by each section: "" for every shot, "3" for each session's best 3 per
+  // club, "half" for each session's best 50% per club (see bestShots).
+  bestPattern: "3", // shot pattern
+  bestTable: "", // club averages
+  bestLadder: "", // the by-club chart
   ladderKey: "carry", // measure shown in the by-club ladder: "carry", "total" or "clubSpeed"
   distKey: "carry", // measure shown in the shot distribution chart: "carry", "total" or "clubSpeed"
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", top: "all", progress: "all" },
   metric: "carry",
-  stat: "best", // By session: "avg" of every shot or "best" shots only
+  stat: "best", // By session: "avg" of every shot, "best" (Best 3) or "half" (Best 50%)
   pending: [], // parsed files waiting for the upload dialog's Save
 };
 
@@ -105,9 +107,9 @@ function sessionsInRange() {
 const tidy = (shots) => (state.dropMishits ? withoutMishits(shots) : shots);
 // Each session's best shots, pooled; mishit exclusion has nothing to remove from these.
 const usual = () => usualStrike(playerSessions().flatMap(counted));
-const bestInRange = () => {
+const bestInRange = (how) => {
   const u = usual();
-  return sessionsInRange().flatMap((s) => bestShots(counted(s), u));
+  return sessionsInRange().flatMap((s) => bestShots(counted(s), u, how));
 };
 const shotsInRange = () => tidy(sessionsInRange().flatMap(counted));
 
@@ -129,7 +131,7 @@ function render() {
   const shots = shotsInRange();
   const clubs = clubTable(shots).map((r) => r.club);
   state.colors = clubColors(clubs);
-  const rows = clubTable(state.bestTable ? bestInRange() : shots);
+  const rows = clubTable(state.bestTable ? bestInRange(state.bestTable) : shots);
   for (const r of rows) r.color = state.colors.get(r.club);
   for (const [key, id] of PICKERS) {
     const each = key === "progress"; // By session can also draw a line per club
@@ -139,7 +141,7 @@ function render() {
   }
   drawPattern();
   $("tbl").innerHTML = views.averagesTable(rows);
-  const ladderRows = clubTable(state.bestLadder ? bestInRange() : shots);
+  const ladderRows = clubTable(state.bestLadder ? bestInRange(state.bestLadder) : shots);
   $("ladder").innerHTML = ladderRows.length
     ? views.distanceLadder(ladderRows, state.ladderKey)
     : "";
@@ -176,9 +178,9 @@ const PICKERS = [
 ];
 
 // Shots in range for one section's club pick.
-function picked(key, best = false) {
+function picked(key, best = "") {
   const club = state.pick[key];
-  const shots = best ? bestInRange() : shotsInRange();
+  const shots = best ? bestInRange(best) : shotsInRange();
   return club === "all" ? shots : shots.filter((s) => s.club === club);
 }
 
@@ -309,18 +311,22 @@ function bind() {
     state.showTotal = e.target.checked;
     drawPattern();
   });
-  $("bestpattern").addEventListener("change", (e) => {
-    state.bestPattern = e.target.checked;
-    drawPattern();
-  });
-  $("bestladder").addEventListener("change", (e) => {
-    state.bestLadder = e.target.checked;
-    render();
-  });
-  $("besttable").addEventListener("change", (e) => {
-    state.bestTable = e.target.checked;
-    render();
-  });
+  // Each section has a Best 3 and a Best 50% box; checking one clears the other.
+  const bestBoxes = [
+    ["bestPattern", "bestpattern", "bestpatternhalf", () => drawPattern()],
+    ["bestLadder", "bestladder", "bestladderhalf", render],
+    ["bestTable", "besttable", "besttablehalf", render],
+  ];
+  for (const [key, three, half, redraw] of bestBoxes) {
+    const sync = (how) => {
+      state[key] = how;
+      $(three).checked = how === "3";
+      $(half).checked = how === "half";
+      redraw();
+    };
+    $(three).addEventListener("change", (e) => sync(e.target.checked ? "3" : ""));
+    $(half).addEventListener("change", (e) => sync(e.target.checked ? "half" : ""));
+  }
   $("mishits").addEventListener("change", (e) => {
     state.dropMishits = e.target.checked;
     render();

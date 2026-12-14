@@ -503,6 +503,20 @@
                       for that club).</span
                     ></label
                   >
+                  <label
+                    class="mishit dot"
+                    data-tip="Best 50%: the longest-carrying half of his shots with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
+                    ><input
+                      type="checkbox"
+                      id="bestpatternhalf"
+                      aria-describedby="bestpatternhalf-def"
+                    />
+                    Best 50%<span class="sr" id="bestpatternhalf-def"
+                      >Best 50%: the longest-carrying half of his shots with each club in each
+                      session, counting only clean strikes (launch no more than 4° below and spin at
+                      least 75% of his usual for that club).</span
+                    ></label
+                  >
                 </div>
               </div>
               <div class="figs" id="figs"></div>
@@ -566,6 +580,16 @@
                 >Best 3: the 3 longest carries with each club in each session, counting only clean
                 strikes (launch no more than 4° below and spin at least 75% of his usual for that
                 club).</span
+              ></label
+            >
+            <label
+              class="mishit dot"
+              data-tip="Best 50%: the longest-carrying half of his shots with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
+              ><input type="checkbox" id="besttablehalf" aria-describedby="besttablehalf-def" />
+              Best 50%<span class="sr" id="besttablehalf-def"
+                >Best 50%: the longest-carrying half of his shots with each club in each session,
+                counting only clean strikes (launch no more than 4° below and spin at least 75% of
+                his usual for that club).</span
               ></label
             >
           </div>
@@ -658,6 +682,16 @@
                 >Best 3: the 3 longest carries with each club in each session, counting only clean
                 strikes (launch no more than 4° below and spin at least 75% of his usual for that
                 club).</span
+              ></label
+            >
+            <label
+              class="mishit dot"
+              data-tip="Best 50%: the longest-carrying half of his shots with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
+              ><input type="checkbox" id="bestladderhalf" aria-describedby="bestladderhalf-def" />
+              Best 50%<span class="sr" id="bestladderhalf-def"
+                >Best 50%: the longest-carrying half of his shots with each club in each session,
+                counting only clean strikes (launch no more than 4° below and spin at least 75% of
+                his usual for that club).</span
               ></label
             >
           </div>
@@ -811,7 +845,7 @@
             <label
               id="statwrap"
               class="dot"
-              data-tip="Best 3: the 3 longest carries with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
+              data-tip="Best 3: the 3 longest carries with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club). Best 50%: the longest-carrying half of his shots with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
               ><span class="sr"
                 >Best 3: the 3 longest carries with each club in each session, counting only clean
                 strikes (launch no more than 4° below and spin at least 75% of his usual for that
@@ -819,6 +853,7 @@
               ><select id="stat">
                 <option value="avg">Average</option>
                 <option value="best" selected>Best 3</option>
+                <option value="half">Best 50%</option>
               </select></label
             >
           </div>
@@ -1027,6 +1062,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=01e4ada106"></script>
+    <script type="module" src="js/app.js?v=68df9fb345"></script>
   </body>
 </html>
