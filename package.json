@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "format": "prettier --write js test index.html",
+    "lint": "eslint js test",
+    "test": "node --test test/*.test.mjs",
+    "stamp": "python3 tools/stamp.py",
+    "check": "npm run format && npm run lint && npm test && npm run stamp"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  }
+}
