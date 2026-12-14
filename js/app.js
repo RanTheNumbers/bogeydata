@@ -10,17 +10,24 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=d310a2d916";
-import { withoutMissedClubRead } from "./parse.js?v=d310a2d916";
-import { clubColors, clubFamily, clubName, compareClubs, isPutt } from "./clubs.js?v=d310a2d916";
-import { dispersionSvg, progressSvg } from "./charts.js?v=d310a2d916";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=d310a2d916";
-import { flightPath } from "./flight.js?v=d310a2d916";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=d310a2d916";
-import * as views from "./views.js?v=d310a2d916";
-import * as store from "./store.js?v=d310a2d916";
-import { initUpload } from "./upload.js?v=d310a2d916";
-import { watchForNewVersion } from "./fresh.js?v=d310a2d916";
+} from "./stats.js?v=62cb501e9e";
+import { withoutMissedClubRead } from "./parse.js?v=62cb501e9e";
+import {
+  clubColors,
+  clubFamily,
+  clubName,
+  compareClubs,
+  isPutt,
+  shortName,
+} from "./clubs.js?v=62cb501e9e";
+import { dispersionSvg, progressSvg } from "./charts.js?v=62cb501e9e";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=62cb501e9e";
+import { flightPath } from "./flight.js?v=62cb501e9e";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=62cb501e9e";
+import * as views from "./views.js?v=62cb501e9e";
+import * as store from "./store.js?v=62cb501e9e";
+import { initUpload } from "./upload.js?v=62cb501e9e";
+import { watchForNewVersion } from "./fresh.js?v=62cb501e9e";
 
 const state = {
   sessions: [], // saved, shared
@@ -31,13 +38,13 @@ const state = {
   // Club picked in each section's dropdown, or "all".
   dropMishits: false,
   showTotal: false,
-  bestPattern: false, // shot pattern shows only each session's best 3 per club
+  bestPattern: true, // shot pattern shows only each session's best 3 per club
   bestTable: false, // club averages use only each session's best 3 per club
   ladderKey: "carry", // distance shown in the by-club ladder: "carry" or "total"
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
-  pick: { pattern: "all", dist: "all", flight: "all", progress: "all" },
+  pick: { pattern: "all", dist: "all", flight: "all", top: "all", progress: "all" },
   metric: "carry",
-  stat: "avg", // By session: "avg" of every shot or "best" shots only
+  stat: "best", // By session: "avg" of every shot or "best" shots only
   pending: [], // parsed files waiting for the upload dialog's Save
 };
 
@@ -122,8 +129,10 @@ function render() {
   const rows = clubTable(state.bestTable ? bestInRange() : shots);
   for (const r of rows) r.color = state.colors.get(r.club);
   for (const [key, id] of PICKERS) {
-    if (state.pick[key] !== "all" && !clubs.includes(state.pick[key])) state.pick[key] = "all";
-    $(id).innerHTML = views.clubOptions(clubs, state.pick[key]);
+    const each = key === "progress"; // By session can also draw a line per club
+    const ok = ["all", ...(each ? ["each"] : []), ...clubs];
+    if (!ok.includes(state.pick[key])) state.pick[key] = "all";
+    $(id).innerHTML = views.clubOptions(clubs, state.pick[key], each);
   }
   drawPattern();
   $("tbl").innerHTML = views.averagesTable(rows);
@@ -156,6 +165,7 @@ const PICKERS = [
   ["pattern", "pclub"],
   ["dist", "dclub"],
   ["flight", "fclub"],
+  ["top", "tclub"],
   ["progress", "sclub"],
 ];
 
@@ -174,13 +184,14 @@ function drawPattern() {
   const clubs = [...groupByClub(shots)].map(([club, shots]) => ({
     club,
     name: clubName(club),
+    short: shortName(club),
     family: clubFamily(club),
     color: state.colors.get(club),
     shots: shots.filter((s) => s.offline != null && s[key] != null),
     // Three best shots can sit in a line and stretch an oval across the page; skip it.
     ellipse: state.bestPattern && shots.length <= 3 ? null : patternEllipse(shots, key),
   }));
-  $("legend").innerHTML = clubs.length > 1 ? views.legend(clubs) : "";
+  $("legend").innerHTML = clubs.length > 1 ? views.codeLegend(clubs) : "";
   fig.innerHTML = clubs.length
     ? dispersionSvg({ W: fig.clientWidth, H: fig.clientHeight, clubs, key })
     : "";
@@ -210,27 +221,51 @@ function drawProgress() {
   const metric = PROGRESS_METRICS.find((m) => m.id === state.metric);
   const sessions = playerSessions().map((s) => ({ ...s, shots: tidy(counted(s)) }));
   $("statwrap").hidden = !metric.best;
-  const series = progressSeries(sessions, state.pick.progress, metric.id, state.stat, usual());
-  $("progress").innerHTML = series.length
+  const seriesFor = (club) => progressSeries(sessions, club, metric.id, state.stat, usual());
+  let lines;
+  if (state.pick.progress === "each") {
+    // One line per club across all his sessions, each in its own color.
+    const clubs = [...new Set(sessions.flatMap((s) => s.shots.map((x) => x.club)))].sort(
+      compareClubs,
+    );
+    const colors = clubColors(clubs);
+    lines = clubs
+      .map((club) => ({
+        club,
+        name: clubName(club),
+        tag: shortName(club),
+        color: colors.get(club),
+        points: seriesFor(club),
+      }))
+      .filter((l) => l.points.length);
+  } else {
+    lines = [{ color: "var(--orange)", points: seriesFor(state.pick.progress), ranges: true }];
+  }
+  const any = lines.some((l) => l.points.length);
+  $("progress").innerHTML = any
     ? progressSvg({
         ...size($("progress")),
-        series,
+        lines,
         digits: metric.digits,
         fmtDate: fmtShort,
         fmtTime,
       })
     : "";
+  $("plegend").innerHTML = lines.length > 1 ? views.legend(lines) : "";
 }
 
 function drawFlight() {
   const shots = picked("flight");
   const paths = shots.map((s) => ({
     ...flightPath(s),
+    club: s.club,
     color: state.colors.get(s.club),
     tip: `${clubName(s.club)}: ${fmt(s.carry)} yds carry, ${s.peak == null ? "" : `${fmt(s.peak * 3)} ft high, `}${lr(s.offline)}, ${s.date}`,
   }));
   $("tside").innerHTML = trajectorySvg({ ...size($("tside")), paths, view: "side" });
-  $("ttop").innerHTML = trajectorySvg({ ...size($("ttop")), paths, view: "top" });
+  const top = state.pick.top;
+  const topPaths = top === "all" ? paths : paths.filter((p) => p.club === top);
+  $("ttop").innerHTML = trajectorySvg({ ...size($("ttop")), paths: topPaths, view: "top" });
   const clubs = [...new Set(shots.map((s) => s.club))]
     .sort(compareClubs)
     .map((club) => ({ club, color: state.colors.get(club) }));
@@ -246,7 +281,7 @@ function bind() {
     if (!b) return;
     state.player = b.dataset.player;
     state.range = "last";
-    state.pick = { pattern: "all", dist: "all", flight: "all", progress: "all" };
+    state.pick = { pattern: "all", dist: "all", flight: "all", top: "all", progress: "all" };
     remember("player", state.player);
     render();
   });
@@ -279,6 +314,7 @@ function bind() {
     dist: () => drawDistribution(),
     progress: () => drawProgress(),
     flight: () => drawFlight(),
+    top: () => drawFlight(),
   };
   for (const [key, id] of PICKERS) {
     $(id).addEventListener("change", (e) => {

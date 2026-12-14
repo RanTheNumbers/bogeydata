@@ -1,8 +1,15 @@
 // HTML builders for the page's tables, lists and controls. Each takes plain data
 // and returns markup; app.js decides when to call them.
-import { clubFamily, clubName, compareClubs, FAMILIES, isPutt } from "./clubs.js?v=d310a2d916";
-import { esc, marker, niceTicks } from "./charts.js?v=d310a2d916";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=d310a2d916";
+import {
+  clubFamily,
+  clubName,
+  compareClubs,
+  FAMILIES,
+  isPutt,
+  shortName,
+} from "./clubs.js?v=62cb501e9e";
+import { esc, marker, niceTicks } from "./charts.js?v=62cb501e9e";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=62cb501e9e";
 
 export function playerButtons(names, current) {
   return names
@@ -60,6 +67,17 @@ export function clubIcon(club, color, size = 16) {
   const shape = FAMILIES.find((f) => f.id === clubFamily(club)).shape;
   const c = size / 2;
   return `<svg width="${size}" height="${size}" aria-hidden="true">${marker(shape, c, c + 0.5, size * 0.78, `fill="${color}"`)}</svg>`;
+}
+
+// The fairway chart marks shots with club codes, so its legend shows the codes.
+// items: [{ club, color }]
+export function codeLegend(items) {
+  return items
+    .map(
+      (i) =>
+        `<li><b class="lcode" style="color:${i.color}" aria-hidden="true">${esc(shortName(i.club))}</b>${esc(clubName(i.club))}</li>`,
+    )
+    .join("");
 }
 
 // items: [{ club, color }]
@@ -125,8 +143,11 @@ export function distanceLadder(rows, key = "carry") {
   return `<div class="lrow laxis"><span></span><span class="ltrack">${ticks}</span><span class="lval">yds</span></div>${body}`;
 }
 
-export function clubOptions(clubs, current) {
-  const all = `<option value="all"${current === "all" ? " selected" : ""}>All clubs</option>`;
+// each: add "Each club", for charts that can draw one line per club.
+export function clubOptions(clubs, current, each = false) {
+  const opt = (v, label) =>
+    `<option value="${v}"${current === v ? " selected" : ""}>${label}</option>`;
+  const all = opt("all", "All clubs") + (each ? opt("each", "Each club") : "");
   return (
     all +
     clubs

@@ -368,6 +368,23 @@
         list-style: none;
         color: var(--ink2);
       }
+      .shotmark {
+        font-weight: 800;
+        font-size: 17px;
+        paint-order: stroke;
+        stroke: var(--fair);
+        stroke-width: 4px;
+        stroke-linejoin: round;
+        cursor: default;
+      }
+      .shotmark.wide {
+        font-size: 14px;
+      }
+      .lcode {
+        display: inline-block;
+        min-width: 28px;
+        font-weight: 800;
+      }
       .figwrap {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
@@ -468,11 +485,14 @@
                     ><input
                       type="checkbox"
                       id="bestpattern"
+                      checked
                       aria-describedby="bestpattern-def"
                     />
                     Best 3<span class="sr" id="bestpattern-def"
-                      >Best 3: the 3 longest-carry shots with each club in each
-                      session.</span
+                      >Best 3: the 3 longest carries with each club in each
+                      session, counting only clean strikes (launch no more than
+                      4° below and spin at least 75% of his usual for that
+                      club).</span
                     ></label
                   >
                 </div>
@@ -538,8 +558,9 @@
                 aria-describedby="besttable-def"
               />
               Best 3<span class="sr" id="besttable-def"
-                >Best 3: the 3 longest-carry shots with each club in each
-                session.</span
+                >Best 3: the 3 longest carries with each club in each session,
+                counting only clean strikes (launch no more than 4° below and
+                spin at least 75% of his usual for that club).</span
               ></label
             >
           </div>
@@ -657,6 +678,16 @@
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: clamp(24px, 4vw, 56px);
         }
+        .cardhead {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 8px;
+        }
+        .cardhead h3 {
+          margin: 0 !important;
+        }
         .card h3 {
           font-size: 21px;
           font-weight: 700;
@@ -732,7 +763,13 @@
               <div class="fig" id="tside"></div>
             </div>
             <div class="card">
-              <h3>From above</h3>
+              <div class="cardhead">
+                <h3>From above</h3>
+                <label
+                  ><span class="sr">Club for the view from above</span
+                  ><select id="tclub" class="clubsel"></select
+                ></label>
+              </div>
               <div class="fig" id="ttop"></div>
             </div>
           </div>
@@ -762,15 +799,22 @@
               class="dot"
               data-tip="Best 3: the 3 longest carries with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
               ><span class="sr"
-                >Best 3: the average of the 3 longest-carry shots with each club
-                in that session.</span
+                >Best 3: the 3 longest carries with each club in each session,
+                counting only clean strikes (launch no more than 4° below and
+                spin at least 75% of his usual for that club).</span
               ><select id="stat">
                 <option value="avg">Average</option>
-                <option value="best">Best 3</option>
+                <option value="best" selected>Best 3</option>
               </select></label
             >
           </div>
           <div class="fig" id="progress"></div>
+          <ul
+            class="legend"
+            id="plegend"
+            aria-label="Clubs"
+            style="margin-top: 18px"
+          ></ul>
         </div>
       </section>
 
@@ -974,6 +1018,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=d310a2d916"></script>
+    <script type="module" src="js/app.js?v=62cb501e9e"></script>
   </body>
 </html>

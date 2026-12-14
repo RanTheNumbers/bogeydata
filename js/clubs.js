@@ -70,6 +70,17 @@ export function clubName(code) {
   return kind && /^\d+$/.test(code.slice(1)) ? `${code.slice(1)} ${kind}` : code;
 }
 
+// The mark for each shot on the fairway chart: "D", "3W", "4H", "7", "PW", "56".
+export function shortName(code) {
+  if (code === "DR") return "D";
+  if (code in WEDGES) return code;
+  const kind = code[0];
+  const n = code.slice(1);
+  if (kind === "I") return n;
+  if (kind === "W" || kind === "H") return `${n}${kind}`;
+  return code;
+}
+
 // Putting is tracked by the launch monitor but its carry numbers are meaningless
 // (GSPro reports over 1,000 yds), so putts never count anywhere.
 export const isPutt = (shot) => shot.club === "PT";

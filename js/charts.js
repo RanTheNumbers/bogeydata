@@ -1,7 +1,6 @@
 // SVG markup builders. Each takes sizes and data and returns a string;
 // the app puts it in the page and reads data-tip for hover text.
-import { ellipsePoints } from "./stats.js?v=d310a2d916";
-import { FAMILIES } from "./clubs.js?v=d310a2d916";
+import { ellipsePoints } from "./stats.js?v=62cb501e9e";
 
 export function esc(v) {
   return String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -30,11 +29,10 @@ export function marker(shape, x, y, size, attrs) {
   return `<circle cx="${x}" cy="${y}" r="${r}" ${attrs}/>`;
 }
 
-const shapeOf = (family) => FAMILIES.find((f) => f.id === family).shape;
 const leftRight = (v) =>
   Math.abs(v) < 0.5 ? "on line" : `${Math.abs(v).toFixed(0)} ${v < 0 ? "L" : "R"}`;
 
-// clubs: [{ club, name, family, color, shots: [{ offline, carry, total, date }], ellipse }]
+// clubs: [{ club, name, short, family, color, shots: [{ offline, carry, total, date }], ellipse }]
 // key picks the distance up the page: "carry" or "total".
 export function dispersionSvg({ W, H, clubs, key = "carry" }) {
   const all = clubs.flatMap((c) => c.shots);
@@ -112,67 +110,39 @@ export function dispersionSvg({ W, H, clubs, key = "carry" }) {
       `<path d="${d}" fill="${c.color}" fill-opacity=".14" stroke="${c.color}" stroke-width="1.5" clip-path="url(#plot)"/>`,
     );
   }
+  // Each shot is marked with its club ("7", "PW", "D") in the club's color, so no
+  // separate club labels are needed.
   for (const c of clubs) {
     for (const s of c.shots) {
       const tip = `${c.name}: ${s[key].toFixed(0)} yds ${key}, ${leftRight(s.offline)}${s.date ? `, ${s.date}` : ""}`;
       parts.push(
-        marker(
-          shapeOf(c.family),
-          sx(s.offline),
-          sy(s[key]),
-          10,
-          `class="dot" fill="${c.color}" stroke="var(--fair)" stroke-width="1.5" data-tip="${esc(tip)}"`,
-        ),
+        `<text x="${sx(s.offline).toFixed(1)}" y="${(sy(s[key]) + 6).toFixed(1)}" text-anchor="middle" class="dot shotmark${c.short.length > 1 ? " wide" : ""}" fill="${c.color}" data-tip="${esc(tip)}">${esc(c.short)}</text>`,
       );
     }
-  }
-
-  // Club labels above each pattern, nudged so they don't sit on each other.
-  const labels = clubs.map((c) => {
-    const top = c.ellipse
-      ? c.ellipse.cy + Math.max(...ellipsePoints(c.ellipse, 24).map((p) => p.y - c.ellipse.cy))
-      : Math.max(...c.shots.map((s) => s[key]));
-    const cx = c.ellipse
-      ? c.ellipse.cx
-      : c.shots.reduce((a, s) => a + s.offline, 0) / c.shots.length;
-    return { text: c.name, w: c.name.length * 8.5, x: sx(cx), y: sy(top) - 10 };
-  });
-  labels.sort((a, b) => b.y - a.y);
-  const placed = [];
-  for (const l of labels) {
-    while (
-      placed.some((p) => Math.abs(p.x - l.x) < (p.w + l.w) / 2 + 4 && Math.abs(p.y - l.y) < 19)
-    ) {
-      l.y -= 19;
-    }
-    l.x = Math.min(W - 8 - l.w / 2, Math.max(padL + l.w / 2 + 4, l.x));
-    l.y = Math.max(padT + 12, l.y);
-    placed.push(l);
-    parts.push(
-      `<text x="${l.x}" y="${l.y}" text-anchor="middle" class="clab">${esc(l.text)}</text>`,
-    );
   }
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Shot pattern by club: ${key} distance against yards left or right of the target line">${parts.join("")}</svg>`;
 }
 
-// series: [{ date: "YYYY-MM-DDTHH:MM", value, min, max, n }]
+// lines: [{ name?, color, ranges?, points: [{ date: "YYYY-MM-DDTHH:MM", value, min, max, n }] }]
 // Sessions sit evenly spaced in date order, so two on one day never collide.
 // A day with more than one session shows each session's time under its date.
-export function progressSvg({ W, H, series, digits, fmtDate, fmtTime }) {
-  if (!series.length) return "";
+// ranges draws each session's low-to-high bar; it is left off when several lines share the chart.
+// A line with a tag ("7", "PW") is labeled at its last point.
+export function progressSvg({ W, H, lines, digits, fmtDate, fmtTime }) {
+  const dates = [...new Set(lines.flatMap((l) => l.points.map((p) => p.date)))].sort();
+  if (!dates.length) return "";
   const narrow = W < 520;
   const padL = 56;
-  const padR = 18;
+  const padR = lines.some((l) => l.tag) ? 44 : 18;
   const padT = 18;
-  const days = series.map((p) => fmtDate(p.date));
+  const days = dates.map(fmtDate);
   const shared = days.some((d, i) => days.indexOf(d) !== i);
   const padB = shared ? 52 : 34;
-  const gap = (W - padL - padR) / series.length;
-  const xAt = (i) => padL + gap * (i + 0.5);
-  const lows = series.map((p) => p.min ?? p.value);
-  const highs = series.map((p) => p.max ?? p.value);
-  let lo = Math.min(...lows);
-  let hi = Math.max(...highs);
+  const gap = (W - padL - padR) / dates.length;
+  const xOf = (date) => padL + gap * (dates.indexOf(date) + 0.5);
+  const all = lines.flatMap((l) => l.points.map((p) => ({ ...p, ranges: l.ranges })));
+  let lo = Math.min(...all.map((p) => (p.ranges ? (p.min ?? p.value) : p.value)));
+  let hi = Math.max(...all.map((p) => (p.ranges ? (p.max ?? p.value) : p.value)));
   const span = hi - lo || Math.abs(hi) * 0.1 || 1;
   lo -= span * 0.15;
   hi += span * 0.15;
@@ -190,40 +160,61 @@ export function progressSvg({ W, H, series, digits, fmtDate, fmtTime }) {
     parts.push(
       `<line x1="${padL}" x2="${W - padR}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--ink2)"/>`,
     );
-  const step = Math.max(1, Math.ceil(series.length / (narrow ? 4 : 8)));
-  series.forEach((p, i) => {
-    if (i % step && i !== series.length - 1) return;
+  const step = Math.max(1, Math.ceil(dates.length / (narrow ? 4 : 8)));
+  dates.forEach((date, i) => {
+    if (i % step && i !== dates.length - 1) return;
     const twin = days.filter((d) => d === days[i]).length > 1;
     const y = H - (shared ? 26 : 8);
     parts.push(
-      `<text x="${xAt(i)}" y="${y}" text-anchor="middle" class="tick">${esc(days[i])}</text>`,
+      `<text x="${xOf(date)}" y="${y}" text-anchor="middle" class="tick">${esc(days[i])}</text>`,
     );
     if (twin)
       parts.push(
-        `<text x="${xAt(i)}" y="${y + 20}" text-anchor="middle" class="tick">${esc(fmtTime(p.date))}</text>`,
+        `<text x="${xOf(date)}" y="${y + 20}" text-anchor="middle" class="tick">${esc(fmtTime(date))}</text>`,
       );
   });
-  for (let i = 0; i < series.length; i++) {
-    const p = series[i];
-    if (p.min != null)
+  for (const l of lines) {
+    if (l.ranges)
+      for (const p of l.points)
+        if (p.min != null)
+          parts.push(
+            `<line x1="${xOf(p.date)}" x2="${xOf(p.date)}" y1="${sy(p.min)}" y2="${sy(p.max)}" stroke="${l.color}" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>`,
+          );
+    if (l.points.length > 1) {
+      const d = l.points
+        .map((p, i) => `${i ? "L" : "M"}${xOf(p.date).toFixed(1)} ${sy(p.value).toFixed(1)}`)
+        .join("");
       parts.push(
-        `<line x1="${xAt(i)}" x2="${xAt(i)}" y1="${sy(p.min)}" y2="${sy(p.max)}" stroke="var(--orange)" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>`,
+        `<path d="${d}" fill="none" stroke="${l.color}" stroke-width="2.5" stroke-linejoin="round"/>`,
       );
+    }
   }
-  if (series.length > 1) {
-    const d = series
-      .map((p, i) => `${i ? "L" : "M"}${xAt(i).toFixed(1)} ${sy(p.value).toFixed(1)}`)
-      .join("");
+  const tags = lines
+    .filter((l) => l.tag && l.points.length)
+    .map((l) => {
+      const p = l.points.at(-1);
+      return { l, x: xOf(p.date) + 12, y: sy(p.value) + 5 };
+    })
+    .sort((a, b) => a.x - b.x || a.y - b.y);
+  // Tags that end on the same session stack downward so none overlap.
+  for (let i = 1; i < tags.length; i++)
+    if (tags[i].x === tags[i - 1].x && tags[i].y - tags[i - 1].y < 15)
+      tags[i].y = tags[i - 1].y + 15;
+  for (const t of tags)
     parts.push(
-      `<path d="${d}" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linejoin="round"/>`,
+      `<text x="${t.x}" y="${t.y}" class="shotmark wide" fill="${t.l.color}" stroke="var(--bg)">${esc(t.l.tag)}</text>`,
     );
-  }
-  series.forEach((p, i) => {
-    const range = p.min != null ? `, range ${p.min.toFixed(digits)}–${p.max.toFixed(digits)}` : "";
-    const tip = `${fmtDate(p.date)}, ${fmtTime(p.date)}: ${p.value.toFixed(digits)} (${p.n} ${p.n === 1 ? "shot" : "shots"}${range})`;
-    parts.push(
-      `<circle cx="${xAt(i)}" cy="${sy(p.value)}" r="7" class="dot" fill="var(--orange)" stroke="var(--bg)" stroke-width="2" data-tip="${esc(tip)}"/>`,
-    );
-  });
+  for (const l of lines)
+    for (const p of l.points) {
+      const range =
+        l.ranges && p.min != null
+          ? `, range ${p.min.toFixed(digits)}–${p.max.toFixed(digits)}`
+          : "";
+      const who = l.name ? `${l.name}, ` : "";
+      const tip = `${who}${fmtDate(p.date)}, ${fmtTime(p.date)}: ${p.value.toFixed(digits)} (${p.n} ${p.n === 1 ? "shot" : "shots"}${range})`;
+      parts.push(
+        `<circle cx="${xOf(p.date)}" cy="${sy(p.value)}" r="7" class="dot" fill="${l.color}" stroke="var(--bg)" stroke-width="2" data-tip="${esc(tip)}"/>`,
+      );
+    }
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Session averages over time">${parts.join("")}</svg>`;
 }
