@@ -711,8 +711,7 @@
           font-weight: 700;
           margin: 0 0 8px;
         }
-        #hcarry,
-        #hspeed {
+        #hdist {
           height: 300px;
         }
         #tside {
@@ -749,19 +748,21 @@
           <div class="clubhead">
             <h2>Shot distribution</h2>
             <label
+              ><span class="sr">Measure for shot distribution</span
+              ><select id="distkey" class="clubsel">
+                <option value="carry">Carry</option>
+                <option value="total">Total</option>
+                <option value="clubSpeed">Clubhead speed</option>
+              </select></label
+            >
+            <label
               ><span class="sr">Club for shot distribution</span
               ><select id="dclub" class="clubsel"></select
             ></label>
           </div>
-          <div class="grid2">
-            <div class="card">
-              <h3>Carry (yds)</h3>
-              <div class="fig" id="hcarry"></div>
-            </div>
-            <div class="card">
-              <h3>Clubhead speed (mph)</h3>
-              <div class="fig" id="hspeed"></div>
-            </div>
+          <div class="card">
+            <h3 id="distunit">Carry (yds)</h3>
+            <div class="fig" id="hdist"></div>
           </div>
         </div>
       </section>
@@ -1026,6 +1027,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=a75b01daf4"></script>
+    <script type="module" src="js/app.js?v=01e4ada106"></script>
   </body>
 </html>

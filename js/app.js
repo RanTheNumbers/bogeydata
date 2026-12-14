@@ -10,8 +10,8 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=a75b01daf4";
-import { withoutMissedClubRead } from "./parse.js?v=a75b01daf4";
+} from "./stats.js?v=01e4ada106";
+import { withoutMissedClubRead } from "./parse.js?v=01e4ada106";
 import {
   clubColors,
   clubFamily,
@@ -19,16 +19,16 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=a75b01daf4";
-import { dispersionSvg, progressSvg } from "./charts.js?v=a75b01daf4";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=a75b01daf4";
-import { flightPath } from "./flight.js?v=a75b01daf4";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=a75b01daf4";
-import * as views from "./views.js?v=a75b01daf4";
-import * as store from "./store.js?v=a75b01daf4";
-import { initUpload } from "./upload.js?v=a75b01daf4";
-import { holeFor, holeSvg } from "./holes.js?v=a75b01daf4";
-import { watchForNewVersion } from "./fresh.js?v=a75b01daf4";
+} from "./clubs.js?v=01e4ada106";
+import { dispersionSvg, progressSvg } from "./charts.js?v=01e4ada106";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=01e4ada106";
+import { flightPath } from "./flight.js?v=01e4ada106";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=01e4ada106";
+import * as views from "./views.js?v=01e4ada106";
+import * as store from "./store.js?v=01e4ada106";
+import { initUpload } from "./upload.js?v=01e4ada106";
+import { holeFor, holeSvg } from "./holes.js?v=01e4ada106";
+import { watchForNewVersion } from "./fresh.js?v=01e4ada106";
 
 const state = {
   sessions: [], // saved, shared
@@ -43,6 +43,7 @@ const state = {
   bestTable: false, // club averages use only each session's best 3 per club
   bestLadder: false, // the by-club chart uses only each session's best 3 per club
   ladderKey: "carry", // measure shown in the by-club ladder: "carry", "total" or "clubSpeed"
+  distKey: "carry", // measure shown in the shot distribution chart: "carry", "total" or "clubSpeed"
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", top: "all", progress: "all" },
   metric: "carry",
@@ -209,21 +210,22 @@ function drawPattern() {
 
 const size = (el) => ({ W: el.clientWidth, H: el.clientHeight });
 
+const DIST_LABELS = {
+  carry: "Carry (yds)",
+  total: "Total (yds)",
+  clubSpeed: "Clubhead speed (mph)",
+};
+
 function drawDistribution() {
-  const shots = picked("dist");
-  $("hcarry").innerHTML = histogramSvg({
-    ...size($("hcarry")),
-    bins: histogram(
-      shots.map((s) => s.carry),
-      1,
-    ),
-    unit: "yds",
-  });
-  const speeds = shots.map((s) => s.clubSpeed).filter((v) => v != null);
-  $("hspeed").innerHTML = histogramSvg({
-    ...size($("hspeed")),
-    bins: histogram(speeds, 1),
-    unit: "mph",
+  const key = state.distKey;
+  const values = picked("dist")
+    .map((s) => s[key])
+    .filter((v) => v != null);
+  $("distunit").textContent = DIST_LABELS[key];
+  $("hdist").innerHTML = histogramSvg({
+    ...size($("hdist")),
+    bins: histogram(values, 1),
+    unit: key === "clubSpeed" ? "mph" : "yds",
   });
 }
 
@@ -294,6 +296,10 @@ function bind() {
     state.pick = { pattern: "all", dist: "all", flight: "all", top: "all", progress: "all" };
     remember("player", state.player);
     render();
+  });
+  $("distkey").addEventListener("change", (e) => {
+    state.distKey = e.target.value;
+    drawDistribution();
   });
   $("ladderkey").addEventListener("change", (e) => {
     state.ladderKey = e.target.value;
@@ -439,7 +445,7 @@ function bind() {
     drawFlight();
     drawProgress();
   });
-  for (const id of ["pattern", "hcarry", "tside", "progress"]) redraw.observe($(id));
+  for (const id of ["pattern", "hdist", "tside", "progress"]) redraw.observe($(id));
 }
 
 bind();
