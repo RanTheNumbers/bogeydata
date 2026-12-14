@@ -10,8 +10,8 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=ed85ed2122";
-import { withoutMissedClubRead } from "./parse.js?v=ed85ed2122";
+} from "./stats.js?v=e7c71b38af";
+import { withoutMissedClubRead } from "./parse.js?v=e7c71b38af";
 import {
   clubColors,
   clubFamily,
@@ -19,15 +19,15 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=ed85ed2122";
-import { dispersionSvg, progressSvg } from "./charts.js?v=ed85ed2122";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=ed85ed2122";
-import { flightPath } from "./flight.js?v=ed85ed2122";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=ed85ed2122";
-import * as views from "./views.js?v=ed85ed2122";
-import * as store from "./store.js?v=ed85ed2122";
-import { initUpload } from "./upload.js?v=ed85ed2122";
-import { watchForNewVersion } from "./fresh.js?v=ed85ed2122";
+} from "./clubs.js?v=e7c71b38af";
+import { dispersionSvg, progressSvg } from "./charts.js?v=e7c71b38af";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=e7c71b38af";
+import { flightPath } from "./flight.js?v=e7c71b38af";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=e7c71b38af";
+import * as views from "./views.js?v=e7c71b38af";
+import * as store from "./store.js?v=e7c71b38af";
+import { initUpload } from "./upload.js?v=e7c71b38af";
+import { watchForNewVersion } from "./fresh.js?v=e7c71b38af";
 
 const state = {
   sessions: [], // saved, shared
@@ -40,6 +40,7 @@ const state = {
   showTotal: false,
   bestPattern: true, // shot pattern shows only each session's best 3 per club
   bestTable: false, // club averages use only each session's best 3 per club
+  bestLadder: false, // the by-club chart uses only each session's best 3 per club
   ladderKey: "carry", // measure shown in the by-club ladder: "carry", "total" or "clubSpeed"
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", top: "all", progress: "all" },
@@ -136,7 +137,10 @@ function render() {
   }
   drawPattern();
   $("tbl").innerHTML = views.averagesTable(rows);
-  $("ladder").innerHTML = rows.length ? views.distanceLadder(rows, state.ladderKey) : "";
+  const ladderRows = clubTable(state.bestLadder ? bestInRange() : shots);
+  $("ladder").innerHTML = ladderRows.length
+    ? views.distanceLadder(ladderRows, state.ladderKey)
+    : "";
   $("metric").innerHTML = PROGRESS_METRICS.map(
     (m) => `<option value="${m.id}"${m.id === state.metric ? " selected" : ""}>${m.label}</option>`,
   ).join("");
@@ -296,6 +300,10 @@ function bind() {
   $("bestpattern").addEventListener("change", (e) => {
     state.bestPattern = e.target.checked;
     drawPattern();
+  });
+  $("bestladder").addEventListener("change", (e) => {
+    state.bestLadder = e.target.checked;
+    render();
   });
   $("besttable").addEventListener("change", (e) => {
     state.bestTable = e.target.checked;

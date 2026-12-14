@@ -641,14 +641,26 @@
       </style>
       <section class="band" style="background: var(--soft)">
         <div class="wrap">
-          <h2>
-            <select id="ladderkey" class="h2select" aria-label="Measure">
-              <option value="carry">Carry</option>
-              <option value="total">Total</option>
-              <option value="clubSpeed">Clubhead speed</option>
-            </select>
-            by club
-          </h2>
+          <div class="clubhead">
+            <h2>
+              <select id="ladderkey" class="h2select" aria-label="Measure">
+                <option value="carry">Carry</option>
+                <option value="total">Total</option>
+                <option value="clubSpeed">Clubhead speed</option>
+              </select>
+              by club
+            </h2>
+            <label
+              class="mishit dot"
+              data-tip="Best 3: the 3 longest carries with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
+              ><input type="checkbox" id="bestladder" aria-describedby="bestladder-def" /> Best
+              3<span class="sr" id="bestladder-def"
+                >Best 3: the 3 longest carries with each club in each session, counting only clean
+                strikes (launch no more than 4° below and spin at least 75% of his usual for that
+                club).</span
+              ></label
+            >
+          </div>
           <div id="ladder"></div>
         </div>
       </section>
@@ -1014,6 +1026,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=ed85ed2122"></script>
+    <script type="module" src="js/app.js?v=e7c71b38af"></script>
   </body>
 </html>
