@@ -6,10 +6,7 @@
     <title>Bogey Data</title>
     <meta name="application-name" content="Bogey Data" />
     <meta name="apple-mobile-web-app-title" content="Bogey Data" />
-    <meta
-      name="description"
-      content="Golf launch monitor sessions from GSPro, tracked by club."
-    />
+    <meta name="description" content="Golf launch monitor sessions from GSPro, tracked by club." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -162,6 +159,24 @@
       header {
         border-bottom: 6px solid #e57200;
       }
+      .joe {
+        float: right;
+        width: 168px;
+        height: 168px;
+        margin: 0 0 12px 24px;
+        border-radius: 50%;
+        border: 5px solid #e57200;
+        object-fit: cover;
+        position: relative;
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+      }
+      @media (max-width: 640px) {
+        .joe {
+          width: 104px;
+          height: 104px;
+          border-width: 4px;
+        }
+      }
       h1 {
         font:
           italic 700 clamp(48px, 7vw, 76px) / 1 "Bodoni Moda",
@@ -222,7 +237,8 @@
       }
     </style>
     <header class="band">
-      <div class="wrap">
+      <div class="wrap hdr">
+        <img class="joe" src="img/joe.jpg" alt="Joe Allen" width="160" height="160" />
         <h1>Bogey Data</h1>
         <div class="ctl">
           <div class="segs" id="players" role="group" aria-label="Player"></div>
@@ -451,9 +467,7 @@
               <ul class="legend clublegend" id="legend" aria-label="Clubs"></ul>
               <div class="plot">
                 <figure class="fig" id="pattern" style="margin: 0"></figure>
-                <label class="mishit totalbox"
-                  ><input type="checkbox" id="total" /> Total</label
-                >
+                <label class="mishit totalbox"><input type="checkbox" id="total" /> Total</label>
               </div>
             </div>
             <div>
@@ -467,16 +481,11 @@
                   <label
                     class="mishit dot"
                     data-tip="Mishits are shots that finish much farther short or wide of a straight shot at that club's average distance than the club's other shots do. A session can have none. Clubs with fewer than 5 shots keep every shot."
-                    ><input
-                      type="checkbox"
-                      id="mishits"
-                      aria-describedby="mishit-def"
-                    />
-                    Exclude mishits<span class="sr" id="mishit-def"
-                      >Mishits are shots that finish much farther short or wide
-                      of a straight shot at that club's average distance than
-                      the club's other shots do. A session can have none. Clubs
-                      with fewer than 5 shots keep every shot.</span
+                    ><input type="checkbox" id="mishits" aria-describedby="mishit-def" /> Exclude
+                    mishits<span class="sr" id="mishit-def"
+                      >Mishits are shots that finish much farther short or wide of a straight shot
+                      at that club's average distance than the club's other shots do. A session can
+                      have none. Clubs with fewer than 5 shots keep every shot.</span
                     ></label
                   >
                   <label
@@ -489,10 +498,9 @@
                       aria-describedby="bestpattern-def"
                     />
                     Best 3<span class="sr" id="bestpattern-def"
-                      >Best 3: the 3 longest carries with each club in each
-                      session, counting only clean strikes (launch no more than
-                      4° below and spin at least 75% of his usual for that
-                      club).</span
+                      >Best 3: the 3 longest carries with each club in each session, counting only
+                      clean strikes (launch no more than 4° below and spin at least 75% of his usual
+                      for that club).</span
                     ></label
                   >
                 </div>
@@ -552,15 +560,12 @@
             <label
               class="mishit dot"
               data-tip="Best 3: the 3 longest carries with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
-              ><input
-                type="checkbox"
-                id="besttable"
-                aria-describedby="besttable-def"
-              />
-              Best 3<span class="sr" id="besttable-def"
-                >Best 3: the 3 longest carries with each club in each session,
-                counting only clean strikes (launch no more than 4° below and
-                spin at least 75% of his usual for that club).</span
+              ><input type="checkbox" id="besttable" aria-describedby="besttable-def" /> Best 3<span
+                class="sr"
+                id="besttable-def"
+                >Best 3: the 3 longest carries with each club in each session, counting only clean
+                strikes (launch no more than 4° below and spin at least 75% of his usual for that
+                club).</span
               ></label
             >
           </div>
@@ -773,12 +778,7 @@
               <div class="fig" id="ttop"></div>
             </div>
           </div>
-          <ul
-            class="legend"
-            id="flegend"
-            aria-label="Clubs"
-            style="margin-top: 18px"
-          ></ul>
+          <ul class="legend" id="flegend" aria-label="Clubs" style="margin-top: 18px"></ul>
         </div>
       </section>
 
@@ -799,9 +799,9 @@
               class="dot"
               data-tip="Best 3: the 3 longest carries with each club in each session, counting only clean strikes (launch no more than 4° below and spin at least 75% of his usual for that club)."
               ><span class="sr"
-                >Best 3: the 3 longest carries with each club in each session,
-                counting only clean strikes (launch no more than 4° below and
-                spin at least 75% of his usual for that club).</span
+                >Best 3: the 3 longest carries with each club in each session, counting only clean
+                strikes (launch no more than 4° below and spin at least 75% of his usual for that
+                club).</span
               ><select id="stat">
                 <option value="avg">Average</option>
                 <option value="best" selected>Best 3</option>
@@ -809,12 +809,7 @@
             >
           </div>
           <div class="fig" id="progress"></div>
-          <ul
-            class="legend"
-            id="plegend"
-            aria-label="Clubs"
-            style="margin-top: 18px"
-          ></ul>
+          <ul class="legend" id="plegend" aria-label="Clubs" style="margin-top: 18px"></ul>
         </div>
       </section>
 
