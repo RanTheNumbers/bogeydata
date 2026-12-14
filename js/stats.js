@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=62cb501e9e";
+import { compareClubs } from "./clubs.js?v=ed85ed2122";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -91,6 +91,8 @@ export function clubSummary(club, shots) {
   row.carryMax = Math.max(...values(shots, "carry"));
   row.totalMin = Math.min(...values(shots, "total"));
   row.totalMax = Math.max(...values(shots, "total"));
+  row.clubSpeedMin = Math.min(...values(shots, "clubSpeed"));
+  row.clubSpeedMax = Math.max(...values(shots, "clubSpeed"));
   return row;
 }
 

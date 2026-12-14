@@ -10,8 +10,8 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=62cb501e9e";
-import { withoutMissedClubRead } from "./parse.js?v=62cb501e9e";
+} from "./stats.js?v=ed85ed2122";
+import { withoutMissedClubRead } from "./parse.js?v=ed85ed2122";
 import {
   clubColors,
   clubFamily,
@@ -19,15 +19,15 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=62cb501e9e";
-import { dispersionSvg, progressSvg } from "./charts.js?v=62cb501e9e";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=62cb501e9e";
-import { flightPath } from "./flight.js?v=62cb501e9e";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=62cb501e9e";
-import * as views from "./views.js?v=62cb501e9e";
-import * as store from "./store.js?v=62cb501e9e";
-import { initUpload } from "./upload.js?v=62cb501e9e";
-import { watchForNewVersion } from "./fresh.js?v=62cb501e9e";
+} from "./clubs.js?v=ed85ed2122";
+import { dispersionSvg, progressSvg } from "./charts.js?v=ed85ed2122";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=ed85ed2122";
+import { flightPath } from "./flight.js?v=ed85ed2122";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=ed85ed2122";
+import * as views from "./views.js?v=ed85ed2122";
+import * as store from "./store.js?v=ed85ed2122";
+import { initUpload } from "./upload.js?v=ed85ed2122";
+import { watchForNewVersion } from "./fresh.js?v=ed85ed2122";
 
 const state = {
   sessions: [], // saved, shared
@@ -40,7 +40,7 @@ const state = {
   showTotal: false,
   bestPattern: true, // shot pattern shows only each session's best 3 per club
   bestTable: false, // club averages use only each session's best 3 per club
-  ladderKey: "carry", // distance shown in the by-club ladder: "carry" or "total"
+  ladderKey: "carry", // measure shown in the by-club ladder: "carry", "total" or "clubSpeed"
   colors: new Map(), // club code -> color for the clubs in range // leave out each club's worst shots everywhere
   pick: { pattern: "all", dist: "all", flight: "all", top: "all", progress: "all" },
   metric: "carry",

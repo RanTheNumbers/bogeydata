@@ -200,3 +200,15 @@ test("best shots skip thin strikes", async () => {
     [78, 74, 70],
   );
 });
+
+test("club table keeps each club's clubhead speed range, skipping missed reads", () => {
+  const shots = [
+    { club: "I7", carry: 150, total: 160, clubSpeed: 80 },
+    { club: "I7", carry: 155, total: 165, clubSpeed: 84 },
+    { club: "I7", carry: 140, total: 150, clubSpeed: null },
+  ];
+  const [row] = clubTable(shots);
+  assert.equal(row.clubSpeedMin, 80);
+  assert.equal(row.clubSpeedMax, 84);
+  assert.equal(row.clubSpeed, 82);
+});

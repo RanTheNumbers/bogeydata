@@ -7,9 +7,9 @@ import {
   FAMILIES,
   isPutt,
   shortName,
-} from "./clubs.js?v=62cb501e9e";
-import { esc, marker, niceTicks } from "./charts.js?v=62cb501e9e";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=62cb501e9e";
+} from "./clubs.js?v=ed85ed2122";
+import { esc, marker, niceTicks } from "./charts.js?v=ed85ed2122";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=ed85ed2122";
 
 export function playerButtons(names, current) {
   return names
@@ -122,25 +122,28 @@ export function averagesTable(rows) {
 export function distanceLadder(rows, key = "carry") {
   const lo = (r) => r[`${key}Min`];
   const hi = (r) => r[`${key}Max`];
-  const max = Math.ceil(Math.max(...rows.map(hi)) / 25) * 25;
-  const min = Math.max(0, Math.floor((Math.min(...rows.map(lo)) - 5) / 25) * 25);
+  const unit = key === "clubSpeed" ? "mph" : "yds";
+  const step = key === "clubSpeed" ? 10 : 25;
+  rows = rows.filter((r) => Number.isFinite(lo(r)) && r[key] != null);
+  if (!rows.length) return "";
+  const max = Math.ceil(Math.max(...rows.map(hi)) / step) * step;
+  const min = Math.max(0, Math.floor((Math.min(...rows.map(lo)) - 5) / step) * step);
   const pos = (v) => `${((v - min) / (max - min)) * 100}%`;
   const width = (v) => `${(v / (max - min)) * 100}%`;
   const ticks = niceTicks(min, max, 6)
     .map((t) => `<span style="left:${pos(t)}">${t}</span>`)
     .join("");
   const body = rows
-    .filter((r) => Number.isFinite(lo(r)) && r[key] != null)
     .map(
       (
         r,
-      ) => `<div class="lrow" title="${esc(`${clubName(r.club)}: ${fmt(lo(r))} to ${fmt(hi(r))} yds`)}">
+      ) => `<div class="lrow" title="${esc(`${clubName(r.club)}: ${fmt(lo(r))} to ${fmt(hi(r))} ${unit}`)}">
         <span class="lname">${esc(clubName(r.club))}</span>
         <span class="ltrack"><i class="lrange" style="left:${pos(lo(r))};width:${width(hi(r) - lo(r))}"></i><i class="ldot" style="left:${pos(r[key])}"></i></span>
         <span class="lval">${fmt(r[key])}</span></div>`,
     )
     .join("");
-  return `<div class="lrow laxis"><span></span><span class="ltrack">${ticks}</span><span class="lval">yds</span></div>${body}`;
+  return `<div class="lrow laxis"><span></span><span class="ltrack">${ticks}</span><span class="lval">${unit}</span></div>${body}`;
 }
 
 // each: add "Each club", for charts that can draw one line per club.
