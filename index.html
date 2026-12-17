@@ -897,6 +897,17 @@
         .ses:not([open]) .when-open {
           display: none;
         }
+        .shotscroll {
+          max-height: 75vh;
+          overflow: auto;
+        }
+        .shots thead th {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          background: var(--soft);
+          box-shadow: inset 0 -2px 0 var(--rule);
+        }
         .shots td,
         .shots th {
           padding: 8px 10px;
@@ -1062,6 +1073,6 @@
     <input type="file" id="file" accept=".csv,text/csv" multiple hidden />
     <div id="tip" hidden></div>
 
-    <script type="module" src="js/app.js?v=68df9fb345"></script>
+    <script type="module" src="js/app.js?v=3bd7a96ee2"></script>
   </body>
 </html>

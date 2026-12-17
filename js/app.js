@@ -10,8 +10,12 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=68df9fb345";
-import { withoutMissedClubRead } from "./parse.js?v=68df9fb345";
+} from "./stats.js?v=3bd7a96ee2";
+import {
+  usualClubSpeeds,
+  withoutMissedClubRead,
+  withoutWildClubSpeed,
+} from "./parse.js?v=3bd7a96ee2";
 import {
   clubColors,
   clubFamily,
@@ -19,16 +23,16 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=68df9fb345";
-import { dispersionSvg, progressSvg } from "./charts.js?v=68df9fb345";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=68df9fb345";
-import { flightPath } from "./flight.js?v=68df9fb345";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=68df9fb345";
-import * as views from "./views.js?v=68df9fb345";
-import * as store from "./store.js?v=68df9fb345";
-import { initUpload } from "./upload.js?v=68df9fb345";
-import { holeFor, holeSvg } from "./holes.js?v=68df9fb345";
-import { watchForNewVersion } from "./fresh.js?v=68df9fb345";
+} from "./clubs.js?v=3bd7a96ee2";
+import { dispersionSvg, progressSvg } from "./charts.js?v=3bd7a96ee2";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=3bd7a96ee2";
+import { flightPath } from "./flight.js?v=3bd7a96ee2";
+import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=3bd7a96ee2";
+import * as views from "./views.js?v=3bd7a96ee2";
+import * as store from "./store.js?v=3bd7a96ee2";
+import { initUpload } from "./upload.js?v=3bd7a96ee2";
+import { holeFor, holeSvg } from "./holes.js?v=3bd7a96ee2";
+import { watchForNewVersion } from "./fresh.js?v=3bd7a96ee2";
 
 const state = {
   sessions: [], // saved, shared
@@ -458,9 +462,17 @@ bind();
 render();
 store.connect({
   onSessions: (list) => {
-    state.sessions = list
+    const good = list
       .filter((s) => s && s.player && s.date && Array.isArray(s.shots))
       .map((s) => ({ ...s, shots: s.shots.map(withoutMissedClubRead) }));
+    // Each golfer's own usual speeds decide which readings are wild.
+    const usual = new Map();
+    for (const p of new Set(good.map((s) => s.player)))
+      usual.set(p, usualClubSpeeds(good.filter((s) => s.player === p).flatMap((s) => s.shots)));
+    state.sessions = good.map((s) => ({
+      ...s,
+      shots: s.shots.map((x) => withoutWildClubSpeed(x, usual.get(s.player))),
+    }));
     render();
   },
   onStatus: (s) => {

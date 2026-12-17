@@ -34,6 +34,7 @@ Two people edit this site, each with his own Claude. Keep every change small and
 - Plain American English. No em dashes or exclamation points.
 - Putts never count anywhere. Shots the monitor missed (clubhead speed 0) keep their ball numbers
   and leave out clubhead speed, smash, attack and path.
+  A clubhead speed more than 20% above his usual for that club counts as missed the same way.
 - Best 3: the 3 longest carries with each club in each session, counting only clean strikes.
 - Ask Luke or Joe before deleting a session or changing stored shots. Fix wrong club labels by
   changing the `club` field on those shots only.

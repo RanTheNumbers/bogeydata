@@ -1,5 +1,5 @@
 // Turns a GSPro practice-range CSV export into plain shot records.
-import { isPutt } from "./clubs.js?v=68df9fb345";
+import { isPutt } from "./clubs.js?v=3bd7a96ee2";
 
 // Our field name -> GSPro column header.
 const FIELDS = {
@@ -117,4 +117,34 @@ export function withoutMissedClubRead(shot) {
   const out = { ...shot };
   for (const k of CLUB_READ_KEYS) out[k] = null;
   return out;
+}
+
+// The monitor sometimes misreads the club, e.g. 109 mph with a driver he swings at 80.
+// A clubhead speed more than 20% above the golfer's median with that club is treated
+// like a missed read. Slow readings stay: half swings and pitches are really slower.
+// The median needs at least 5 readings to be trusted.
+export const WILD_SPEED_SHARE = 0.2;
+const WILD_MIN_READINGS = 5;
+
+function median(xs) {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+// shots: every shot one golfer has logged. Returns club code -> median clubhead speed.
+export function usualClubSpeeds(shots) {
+  const by = new Map();
+  for (const s of shots) if (s.clubSpeed) by.set(s.club, [...(by.get(s.club) ?? []), s.clubSpeed]);
+  const out = new Map();
+  for (const [club, speeds] of by)
+    if (speeds.length >= WILD_MIN_READINGS) out.set(club, median(speeds));
+  return out;
+}
+
+export function withoutWildClubSpeed(shot, usual) {
+  const typical = usual.get(shot.club);
+  if (!typical || !shot.clubSpeed) return shot;
+  if (shot.clubSpeed <= typical * (1 + WILD_SPEED_SHARE)) return shot;
+  return withoutMissedClubRead({ ...shot, clubSpeed: 0 });
 }

@@ -242,3 +242,20 @@ test("club table keeps each club's clubhead speed range, skipping missed reads",
   assert.equal(row.clubSpeedMax, 84);
   assert.equal(row.clubSpeed, 82);
 });
+
+test("wild clubhead speeds are blanked like missed reads", async () => {
+  const { usualClubSpeeds, withoutWildClubSpeed } = await import("../js/parse.js");
+  const drives = [78, 80, 81, 79, 82, 80].map((clubSpeed) => ({
+    club: "DR",
+    clubSpeed,
+    smash: 1.4,
+  }));
+  const usual = usualClubSpeeds([...drives, { club: "DR", clubSpeed: 109, smash: 1.0 }]);
+  const wild = withoutWildClubSpeed({ club: "DR", clubSpeed: 109, smash: 1.0, carry: 150 }, usual);
+  assert.equal(wild.clubSpeed, null);
+  assert.equal(wild.smash, null);
+  assert.equal(wild.carry, 150);
+  assert.equal(withoutWildClubSpeed(drives[0], usual), drives[0]);
+  const half = { club: "DR", clubSpeed: 50 };
+  assert.equal(withoutWildClubSpeed(half, usual), half);
+});

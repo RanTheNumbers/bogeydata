@@ -7,9 +7,9 @@ import {
   FAMILIES,
   isPutt,
   shortName,
-} from "./clubs.js?v=68df9fb345";
-import { esc, marker, niceTicks } from "./charts.js?v=68df9fb345";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=68df9fb345";
+} from "./clubs.js?v=3bd7a96ee2";
+import { esc, marker, niceTicks } from "./charts.js?v=3bd7a96ee2";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=3bd7a96ee2";
 
 export function playerButtons(names, current) {
   return names
@@ -186,7 +186,7 @@ export function sessionList(sessions, localIds) {
         <span>${plural(count, "shot")} · ${esc(clubs.join(", "))}${unsaved}</span>
         ${s.thought ? `<span class="thought">“${esc(s.thought)}”</span>` : ""}
         <span class="showbtn"><span class="when-shut">Show shots</span><span class="when-open">Hide shots</span></span></summary>
-        <div class="scroll"><table class="shots"><thead><tr><th scope="col">Count</th><th scope="col">Club</th>
+        <div class="scroll shotscroll"><table class="shots"><thead><tr><th scope="col">Count</th><th scope="col">Club</th>
         <th scope="col">Carry</th><th scope="col">Total</th><th scope="col">Clubhead</th><th scope="col">Smash</th>
         <th scope="col">Launch</th><th scope="col">Attack</th><th scope="col">Path</th><th scope="col">Spin</th>
         <th scope="col">Height</th><th scope="col">Offline</th></tr></thead><tbody>${rows}</tbody></table></div>
