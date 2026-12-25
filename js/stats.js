@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=b856701a44";
+import { compareClubs } from "./clubs.js?v=513076dfc8";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -134,6 +134,7 @@ export const PROGRESS_METRICS = [
     id: "offline",
     label: "Offline (yds)",
     digits: 1,
+    best: true,
     get: (shot) => (shot.offline == null ? null : Math.abs(shot.offline)),
     fn: (s) => mean(offlineYards(s)),
   },
