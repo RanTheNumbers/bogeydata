@@ -259,3 +259,19 @@ test("wild clubhead speeds are blanked like missed reads", async () => {
   const half = { club: "DR", clubSpeed: 50 };
   assert.equal(withoutWildClubSpeed(half, usual), half);
 });
+
+test("by session offline yards count misses left and right alike", () => {
+  const ses = {
+    id: "a",
+    date: "2026-12-25T12:00",
+    shots: [
+      { club: "SW", carry: 60, offline: -4 },
+      { club: "SW", carry: 62, offline: 6 },
+      { club: "SW", carry: 61, offline: null },
+    ],
+  };
+  const [pt] = progressSeries([ses], "SW", "offline", "avg");
+  assert.equal(pt.value, 5);
+  assert.equal(pt.min, 4);
+  assert.equal(pt.max, 6);
+});

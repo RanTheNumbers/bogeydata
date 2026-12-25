@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=3bd7a96ee2";
+import { compareClubs } from "./clubs.js?v=b856701a44";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -12,6 +12,11 @@ export function sd(xs) {
 }
 
 const values = (shots, key) => shots.map((s) => s[key]).filter((v) => v != null);
+const offlineYards = (shots) =>
+  shots
+    .map((s) => s.offline)
+    .filter((v) => v != null)
+    .map(Math.abs);
 
 // Shot-pattern ellipse in yards. k = 2 standard deviations holds about 86% of shots
 // for a normal 2D spread. Needs 3+ shots.
@@ -124,6 +129,14 @@ export const PROGRESS_METRICS = [
   { id: "path", label: "Club path (°)", digits: 1, fn: (s) => mean(values(s, "path")) },
   { id: "backSpin", label: "Spin", digits: 0, fn: (s) => mean(values(s, "backSpin")) },
   { id: "peak", label: "Height (ft)", digits: 0, fn: (s) => mean(values(s, "peak")) },
+  // Yards off line either way, so misses left and right do not cancel out.
+  {
+    id: "offline",
+    label: "Offline (yds)",
+    digits: 1,
+    get: (shot) => (shot.offline == null ? null : Math.abs(shot.offline)),
+    fn: (s) => mean(offlineYards(s)),
+  },
 ];
 
 // One point per session that has shots with this club ("all" for every club).
@@ -185,7 +198,9 @@ export function progressSeries(sessions, club, metricId, mode = "avg", usual = n
     const shots = useBest ? bestShots(mine, usual, mode === "half" ? "half" : "3") : mine;
     const v = shots.length ? metric.fn(shots) : null;
     if (v == null) continue;
-    const raw = values(shots, metric.id).map((x) => x * (metric.scale || 1));
+    const raw = (
+      metric.get ? shots.map(metric.get).filter((x) => x != null) : values(shots, metric.id)
+    ).map((x) => x * (metric.scale || 1));
     out.push({
       sessionId: ses.id,
       date: ses.date,
