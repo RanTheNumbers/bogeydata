@@ -7,9 +7,9 @@ import {
   FAMILIES,
   isPutt,
   shortName,
-} from "./clubs.js?v=513076dfc8";
-import { esc, marker, niceTicks } from "./charts.js?v=513076dfc8";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=513076dfc8";
+} from "./clubs.js?v=b4bba92d40";
+import { esc, marker, niceTicks } from "./charts.js?v=b4bba92d40";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=b4bba92d40";
 
 export function playerButtons(names, current) {
   return names
@@ -111,6 +111,28 @@ export function averagesTable(rows) {
     .map(
       (r) =>
         `<tr>${COLS.map(([, f], i) => (i ? `<td>${f(r)}</td>` : `<th scope="row">${f(r)}</th>`)).join("")}</tr>`,
+    )
+    .join("");
+  return `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+}
+
+// Best shot ever with each club: the usual columns for that one shot, plus its date.
+const BEST_COLS = [
+  COLS[0],
+  [["Date"], (r) => esc(r.day)],
+  ...COLS.slice(2, -1),
+  [["Offline", "yds"], (r) => lr(r.offline), "Yards off the line, L for left and R for right"],
+];
+
+export function bestEverTable(shots) {
+  const head = BEST_COLS.map(
+    ([[label, unit], , tip]) =>
+      `<th scope="col"${tip ? ` class="dot" data-tip="${esc(tip)}"` : ""}>${esc(label)}${unit ? `<span class="unit">${esc(unit)}</span>` : ""}${tip ? `<span class="sr">${esc(tip)}</span>` : ""}</th>`,
+  ).join("");
+  const body = shots
+    .map(
+      (r) =>
+        `<tr>${BEST_COLS.map(([, f], i) => (i ? `<td>${f(r)}</td>` : `<th scope="row">${f(r)}</th>`)).join("")}</tr>`,
     )
     .join("");
   return `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;

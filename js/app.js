@@ -1,5 +1,6 @@
 // Page state, rendering and events.
 import {
+  bestEver,
   bestShots,
   usualStrike,
   clubTable,
@@ -10,12 +11,12 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=513076dfc8";
+} from "./stats.js?v=b4bba92d40";
 import {
   usualClubSpeeds,
   withoutMissedClubRead,
   withoutWildClubSpeed,
-} from "./parse.js?v=513076dfc8";
+} from "./parse.js?v=b4bba92d40";
 import {
   clubColors,
   clubFamily,
@@ -23,16 +24,16 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=513076dfc8";
-import { dispersionSvg, progressSvg } from "./charts.js?v=513076dfc8";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=513076dfc8";
-import { flightPath } from "./flight.js?v=513076dfc8";
-import { fmt, fmtShort, fmtTime, lr } from "./format.js?v=513076dfc8";
-import * as views from "./views.js?v=513076dfc8";
-import * as store from "./store.js?v=513076dfc8";
-import { initUpload } from "./upload.js?v=513076dfc8";
-import { holeFor, holeSvg } from "./holes.js?v=513076dfc8";
-import { watchForNewVersion } from "./fresh.js?v=513076dfc8";
+} from "./clubs.js?v=b4bba92d40";
+import { dispersionSvg, progressSvg } from "./charts.js?v=b4bba92d40";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=b4bba92d40";
+import { flightPath } from "./flight.js?v=b4bba92d40";
+import { fmt, fmtDay, fmtShort, fmtTime, lr } from "./format.js?v=b4bba92d40";
+import * as views from "./views.js?v=b4bba92d40";
+import * as store from "./store.js?v=b4bba92d40";
+import { initUpload } from "./upload.js?v=b4bba92d40";
+import { holeFor, holeSvg } from "./holes.js?v=b4bba92d40";
+import { watchForNewVersion } from "./fresh.js?v=b4bba92d40";
 
 const state = {
   sessions: [], // saved, shared
@@ -145,6 +146,14 @@ function render() {
   }
   drawPattern();
   $("tbl").innerHTML = views.averagesTable(rows);
+  // Best shot ever: every session he has logged, whatever range is picked above.
+  const everShots = list.flatMap((ses) =>
+    counted(ses).map((shot) => ({ ...shot, day: fmtDay(ses.date) })),
+  );
+  const best = bestEver(everShots, usual());
+  const bestColors = clubColors(best.map((r) => r.club));
+  for (const r of best) r.color = bestColors.get(r.club);
+  $("besttbl").innerHTML = views.bestEverTable(best);
   const ladderRows = clubTable(state.bestLadder ? bestInRange(state.bestLadder) : shots);
   $("ladder").innerHTML = ladderRows.length
     ? views.distanceLadder(ladderRows, state.ladderKey)

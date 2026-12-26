@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=513076dfc8";
+import { compareClubs } from "./clubs.js?v=b4bba92d40";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -186,6 +186,15 @@ export function bestShots(shots, usual = new Map(), how = "3") {
       .sort((a, b) => b.carry - a.carry)
       .slice(0, how === "half" ? Math.ceil(list.length / 2) : BEST_N),
   );
+}
+
+// Each club's best shot ever: the longest carry among clean strikes, one per club.
+// shots: every shot the golfer has logged; usual: from usualStrike.
+export function bestEver(shots, usual = new Map()) {
+  return [...groupByClub(shots)].flatMap(([club, list]) => {
+    const clean = list.filter((s) => s.carry != null && cleanStrike(s, usual.get(club)));
+    return clean.length ? [clean.reduce((a, b) => (b.carry > a.carry ? b : a))] : [];
+  });
 }
 
 // mode: "avg" uses every shot; "best" (Best 3) or "half" (Best 50%) uses bestShots,

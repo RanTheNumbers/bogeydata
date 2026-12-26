@@ -7,7 +7,7 @@ import {
   faceMeasured,
   withoutMissedClubRead,
 } from "../js/parse.js";
-import { clubTable, patternEllipse, progressSeries, sd } from "../js/stats.js";
+import { bestEver, clubTable, patternEllipse, progressSeries, sd } from "../js/stats.js";
 import { clubName, clubFamily, compareClubs } from "../js/clubs.js";
 
 const csv = readFileSync(
@@ -274,4 +274,17 @@ test("by session offline yards count misses left and right alike", () => {
   assert.equal(pt.value, 5);
   assert.equal(pt.min, 4);
   assert.equal(pt.max, 6);
+});
+
+test("best shot ever is each club's longest clean carry", () => {
+  const usual = new Map([["I7", { launch: 18, spin: 6000 }]]);
+  const shots = [
+    { club: "I7", carry: 150, launch: 18, backSpin: 6000, day: "Dec 1, 2026" },
+    { club: "I7", carry: 170, launch: 10, backSpin: 3000, day: "Dec 2, 2026" },
+    { club: "I7", carry: 158, launch: 17, backSpin: 5800, day: "Dec 3, 2026" },
+  ];
+  const best = bestEver(shots, usual);
+  assert.equal(best.length, 1);
+  assert.equal(best[0].carry, 158);
+  assert.equal(best[0].day, "Dec 3, 2026");
 });
