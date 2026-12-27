@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=b4bba92d40";
+import { compareClubs } from "./clubs.js?v=466bedd636";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;

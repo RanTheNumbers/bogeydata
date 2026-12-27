@@ -248,16 +248,32 @@ test("wild clubhead speeds are blanked like missed reads", async () => {
   const drives = [78, 80, 81, 79, 82, 80].map((clubSpeed) => ({
     club: "DR",
     clubSpeed,
+    ballSpeed: clubSpeed * 1.4,
     smash: 1.4,
   }));
-  const usual = usualClubSpeeds([...drives, { club: "DR", clubSpeed: 109, smash: 1.0 }]);
-  const wild = withoutWildClubSpeed({ club: "DR", clubSpeed: 109, smash: 1.0, carry: 150 }, usual);
+  const misread = { club: "DR", clubSpeed: 109, ballSpeed: 111, smash: 1.02, carry: 150 };
+  const usual = usualClubSpeeds([...drives, misread]);
+  const wild = withoutWildClubSpeed(misread, usual);
   assert.equal(wild.clubSpeed, null);
   assert.equal(wild.smash, null);
   assert.equal(wild.carry, 150);
   assert.equal(withoutWildClubSpeed(drives[0], usual), drives[0]);
   const half = { club: "DR", clubSpeed: 50 };
   assert.equal(withoutWildClubSpeed(half, usual), half);
+});
+
+test("a fast clubhead speed with a matching ball speed is a real swing, not a misread", async () => {
+  const { usualClubSpeeds, withoutWildClubSpeed } = await import("../js/parse.js");
+  const wedges = [55, 58, 59, 60, 61, 57].map((clubSpeed) => ({
+    club: "SW",
+    clubSpeed,
+    ballSpeed: clubSpeed * 1.04,
+  }));
+  const usual = usualClubSpeeds(wedges);
+  const full = { club: "SW", clubSpeed: 71, ballSpeed: 77.1, carry: 90 };
+  assert.equal(withoutWildClubSpeed(full, usual), full);
+  const misread = { club: "SW", clubSpeed: 72, ballSpeed: 58.7, carry: 60 };
+  assert.equal(withoutWildClubSpeed(misread, usual).clubSpeed, null);
 });
 
 test("by session offline yards count misses left and right alike", () => {

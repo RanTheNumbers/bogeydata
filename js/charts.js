@@ -1,6 +1,6 @@
 // SVG markup builders. Each takes sizes and data and returns a string;
 // the app puts it in the page and reads data-tip for hover text.
-import { ellipsePoints } from "./stats.js?v=b4bba92d40";
+import { ellipsePoints } from "./stats.js?v=466bedd636";
 
 export function esc(v) {
   return String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

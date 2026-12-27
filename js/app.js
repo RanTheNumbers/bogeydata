@@ -11,12 +11,12 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=b4bba92d40";
+} from "./stats.js?v=466bedd636";
 import {
   usualClubSpeeds,
   withoutMissedClubRead,
   withoutWildClubSpeed,
-} from "./parse.js?v=b4bba92d40";
+} from "./parse.js?v=466bedd636";
 import {
   clubColors,
   clubFamily,
@@ -24,16 +24,16 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=b4bba92d40";
-import { dispersionSvg, progressSvg } from "./charts.js?v=b4bba92d40";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=b4bba92d40";
-import { flightPath } from "./flight.js?v=b4bba92d40";
-import { fmt, fmtDay, fmtShort, fmtTime, lr } from "./format.js?v=b4bba92d40";
-import * as views from "./views.js?v=b4bba92d40";
-import * as store from "./store.js?v=b4bba92d40";
-import { initUpload } from "./upload.js?v=b4bba92d40";
-import { holeFor, holeSvg } from "./holes.js?v=b4bba92d40";
-import { watchForNewVersion } from "./fresh.js?v=b4bba92d40";
+} from "./clubs.js?v=466bedd636";
+import { dispersionSvg, progressSvg } from "./charts.js?v=466bedd636";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=466bedd636";
+import { flightPath } from "./flight.js?v=466bedd636";
+import { fmt, fmtDay, fmtShort, fmtTime, lr } from "./format.js?v=466bedd636";
+import * as views from "./views.js?v=466bedd636";
+import * as store from "./store.js?v=466bedd636";
+import { initUpload } from "./upload.js?v=466bedd636";
+import { holeFor, holeSvg } from "./holes.js?v=466bedd636";
+import { watchForNewVersion } from "./fresh.js?v=466bedd636";
 
 const state = {
   sessions: [], // saved, shared
