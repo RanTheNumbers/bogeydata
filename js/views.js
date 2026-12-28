@@ -7,9 +7,9 @@ import {
   FAMILIES,
   isPutt,
   shortName,
-} from "./clubs.js?v=466bedd636";
-import { esc, marker, niceTicks } from "./charts.js?v=466bedd636";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=466bedd636";
+} from "./clubs.js?v=87d43ec745";
+import { esc, marker, niceTicks } from "./charts.js?v=87d43ec745";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=87d43ec745";
 
 export function playerButtons(names, current) {
   return names
@@ -47,11 +47,7 @@ export function figures(sum) {
     [show(sum.path, deg), "average path"],
     [show(sum.aoa, deg), "average attack angle"],
     [show(sum.clubSpeed, (v) => `${fmt(v)} mph`), "average clubhead speed"],
-    [
-      show(sum.spread, yds),
-      "left to right spread",
-      "Yards between the farthest left and farthest right shots",
-    ],
+    [show(sum.offline, yds), "average offline", "Average yards off the line, left or right"],
     [show(sum.smash, (v) => fmt(v, 2)), "average smash factor"],
     [sum.shots, sum.shots === 1 ? "shot" : "shots"],
   ]

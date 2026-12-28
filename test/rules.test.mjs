@@ -304,3 +304,13 @@ test("best shot ever is each club's longest clean carry", () => {
   assert.equal(best[0].carry, 158);
   assert.equal(best[0].day, "Dec 3, 2026");
 });
+
+test("first panel shows average yards offline, left and right alike", async () => {
+  const { patternSummary } = await import("../js/stats.js");
+  const sum = patternSummary([
+    { club: "I7", carry: 140, offline: -6 },
+    { club: "I7", carry: 142, offline: 4 },
+    { club: "I7", carry: 141, offline: null },
+  ]);
+  assert.equal(sum.offline, 5);
+});

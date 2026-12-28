@@ -1,5 +1,5 @@
 // Pure math over shot records. No DOM, no clock.
-import { compareClubs } from "./clubs.js?v=466bedd636";
+import { compareClubs } from "./clubs.js?v=87d43ec745";
 
 export function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -253,7 +253,7 @@ export function patternSummary(shots) {
     total: mean(values(shots, "total")),
     aoa: mean(values(shots, "aoa")),
     smash: mean(values(shots, "smash")),
-    spread: offline.length > 1 ? Math.max(...offline) - Math.min(...offline) : null,
+    offline: mean(offline.map(Math.abs)), // yards off the line either side
     clubSpeed: mean(values(shots, "clubSpeed")),
     path: mean(values(shots, "path")),
   };
