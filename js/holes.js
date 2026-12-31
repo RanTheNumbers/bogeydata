@@ -1,7 +1,7 @@
 // Real holes to show a club's shots on. Image points are pixels in the image file:
 // tee is where the shots start (it may sit below the picture), pin is the flag.
-import { esc, leftRight } from "./charts.js?v=87d43ec745";
-import { ellipsePoints } from "./stats.js?v=87d43ec745";
+import { esc, leftRight } from "./charts.js?v=17b725e502";
+import { ellipsePoints } from "./stats.js?v=17b725e502";
 
 export const HOLES = [
   {

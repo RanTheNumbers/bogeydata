@@ -7,9 +7,9 @@ import {
   FAMILIES,
   isPutt,
   shortName,
-} from "./clubs.js?v=87d43ec745";
-import { esc, marker, niceTicks } from "./charts.js?v=87d43ec745";
-import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=87d43ec745";
+} from "./clubs.js?v=17b725e502";
+import { esc, marker, niceTicks } from "./charts.js?v=17b725e502";
+import { fmt, signed, lr, fmtLong, plural } from "./format.js?v=17b725e502";
 
 export function playerButtons(names, current) {
   return names
@@ -203,12 +203,12 @@ export function sessionList(sessions, localIds) {
       return `<details class="ses"><summary><b>${esc(fmtLong(s.date))}</b>
         <span>${plural(count, "shot")} · ${esc(clubs.join(", "))}${unsaved}</span>
         ${s.thought ? `<span class="thought">“${esc(s.thought)}”</span>` : ""}
-        <span class="showbtn"><span class="when-shut">Show shots</span><span class="when-open">Hide shots</span></span></summary>
+        <span class="showbtn"><span class="when-shut">Show shots</span><span class="when-open">Hide shots</span></span>
+        <button type="button" class="btn quiet delbtn" data-del="${esc(s.id)}" aria-label="Delete the ${esc(fmtLong(s.date))} session">Delete</button></summary>
         <div class="scroll shotscroll"><table class="shots"><thead><tr><th scope="col">Count</th><th scope="col">Club</th>
         <th scope="col">Carry</th><th scope="col">Total</th><th scope="col">Clubhead</th><th scope="col">Smash</th>
         <th scope="col">Launch</th><th scope="col">Attack</th><th scope="col">Path</th><th scope="col">Spin</th>
-        <th scope="col">Height</th><th scope="col">Offline</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <p class="sesfoot"><button type="button" class="btn quiet" data-del="${esc(s.id)}">Delete session</button></p></details>`;
+        <th scope="col">Height</th><th scope="col">Offline</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
     })
     .join("");
 }

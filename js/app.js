@@ -11,12 +11,12 @@ import {
   patternSummary,
   withoutMishits,
   PROGRESS_METRICS,
-} from "./stats.js?v=87d43ec745";
+} from "./stats.js?v=17b725e502";
 import {
   usualClubSpeeds,
   withoutMissedClubRead,
   withoutWildClubSpeed,
-} from "./parse.js?v=87d43ec745";
+} from "./parse.js?v=17b725e502";
 import {
   clubColors,
   clubFamily,
@@ -24,16 +24,16 @@ import {
   compareClubs,
   isPutt,
   shortName,
-} from "./clubs.js?v=87d43ec745";
-import { dispersionSvg, progressSvg } from "./charts.js?v=87d43ec745";
-import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=87d43ec745";
-import { flightPath } from "./flight.js?v=87d43ec745";
-import { fmt, fmtDay, fmtShort, fmtTime, lr } from "./format.js?v=87d43ec745";
-import * as views from "./views.js?v=87d43ec745";
-import * as store from "./store.js?v=87d43ec745";
-import { initUpload } from "./upload.js?v=87d43ec745";
-import { holeFor, holeSvg } from "./holes.js?v=87d43ec745";
-import { watchForNewVersion } from "./fresh.js?v=87d43ec745";
+} from "./clubs.js?v=17b725e502";
+import { dispersionSvg, progressSvg } from "./charts.js?v=17b725e502";
+import { histogramSvg, trajectorySvg } from "./clubcharts.js?v=17b725e502";
+import { flightPath } from "./flight.js?v=17b725e502";
+import { fmt, fmtDay, fmtShort, fmtTime, lr } from "./format.js?v=17b725e502";
+import * as views from "./views.js?v=17b725e502";
+import * as store from "./store.js?v=17b725e502";
+import { initUpload } from "./upload.js?v=17b725e502";
+import { holeFor, holeSvg } from "./holes.js?v=17b725e502";
+import { watchForNewVersion } from "./fresh.js?v=17b725e502";
 
 const state = {
   sessions: [], // saved, shared
@@ -394,6 +394,7 @@ function bind() {
   $("sessions").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-del]");
     if (!b) return;
+    e.preventDefault(); // the button sits in the row header; keep it from opening the shot list
     if (b.dataset.armed !== "1") {
       b.dataset.armed = "1";
       b.textContent = "Click again to delete";
